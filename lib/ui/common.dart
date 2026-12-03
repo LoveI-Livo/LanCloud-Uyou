@@ -22,6 +22,7 @@ import '../core/transfer/transfer_manager_provider.dart';
 import '../l10n/l10n.dart';
 import 'app_scroll.dart';
 import 'app_icons.dart';
+import 'glass.dart';
 import 'm3e.dart';
 import 'qr_painter.dart';
 import 'reduce_motion.dart';
@@ -3935,11 +3936,12 @@ class _SegmentedListState extends State<SegmentedList> {
       key: widget.children[index].key,
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        color: widget.color ?? scheme.surfaceContainerLow,
-        borderRadius: standalone
+      decoration: liquidDecoration(
+        scheme,
+        radius: standalone
             ? _standaloneRadius(index)
             : _radiusFor(index, count),
+        base: widget.color,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -4300,11 +4302,12 @@ class _SegmentedSliverListState extends State<SegmentedSliverList> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      decoration: BoxDecoration(
-        color: widget.color ?? scheme.surfaceContainerLow,
-        borderRadius: standalone
+      decoration: liquidDecoration(
+        scheme,
+        radius: standalone
             ? _standaloneRadius(index)
             : _radiusFor(index, count),
+        base: widget.color,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(

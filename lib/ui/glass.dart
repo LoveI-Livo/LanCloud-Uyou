@@ -611,3 +611,45 @@ class _SpringSimulation extends Simulation {
   @override
   bool isDone(double time) => (x(time) - end).abs() < 0.001 && dx(time).abs() < 0.01;
 }
+
+/// 给普通版页面用的「玻璃卡片」装饰。
+///
+/// 不改变布局，只把原来纯色的列表组 / 卡片换成一层很薄的玻璃：
+/// 斜向的明暗渐变 + 一圈 0.5 的镜面边 + 一点外投影。
+/// 用渐变而不是 BackdropFilter，滚动时没有额外合成开销。
+BoxDecoration liquidDecoration(
+  ColorScheme scheme, {
+  required BorderRadiusGeometry radius,
+  Color? base,
+  double intensity = 1,
+}) {
+  final bool dark = scheme.brightness == Brightness.dark;
+  final Color fill = base ?? scheme.surfaceContainerLow;
+  Color mix(Color overlay, double alpha) =>
+      Color.alphaBlend(overlay.withValues(alpha: alpha * intensity), fill);
+  return BoxDecoration(
+    borderRadius: radius,
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: <Color>[
+        mix(const Color(0xFFFFFFFF), dark ? 0.05 : 0.16),
+        fill,
+        mix(const Color(0xFF0B1220), dark ? 0.10 : 0.02),
+      ],
+      stops: const <double>[0.0, 0.42, 1.0],
+    ),
+    border: Border.all(
+      color: const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.07 : 0.55),
+      width: 0.6,
+    ),
+    boxShadow: <BoxShadow>[
+      BoxShadow(
+        color: const Color(0xFF0B1220).withValues(alpha: dark ? 0.22 : 0.05),
+        blurRadius: 16,
+        spreadRadius: -6,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  );
+}

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:m3e_core/m3e_core.dart' as core;
+import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' hide Icons;
 
 import 'reduce_motion.dart';
@@ -250,7 +251,28 @@ class M3eShellNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!floating) {
-      return NavigationBar(
+      // 底栏加一层真模糊的玻璃：内容滚到底下时会被磨砂掉，视觉上仍是原来的
+      // NavigationBar（尺寸、图标、标签、点击区域都没动）。
+      final scheme = Theme.of(context).colorScheme;
+      final bool dark = scheme.brightness == Brightness.dark;
+      return ClipRect(
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: dark ? 0.74 : 0.82),
+              border: Border(
+                top: BorderSide(
+                  color: const Color(0xFFFFFFFF)
+                      .withValues(alpha: dark ? 0.06 : 0.55),
+                  width: 0.6,
+                ),
+              ),
+            ),
+            child: NavigationBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         selectedIndex: selectedIndex,
         maintainBottomViewPadding: true,
         onDestinationSelected: onDestinationSelected,
@@ -262,6 +284,9 @@ class M3eShellNavigationBar extends StatelessWidget {
               label: item.label,
             ),
         ],
+            ),
+          ),
+        ),
       );
     }
     return M3eFloatingNavigationBar(
