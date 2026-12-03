@@ -18,7 +18,6 @@ jobs:
   ipa-widget:
     name: iOS 未签名 IPA（含小组件，${{ matrix.os }}）
     runs-on: ${{ matrix.os }}
-    needs: syntax
     timeout-minutes: 90
     continue-on-error: true
     strategy:
