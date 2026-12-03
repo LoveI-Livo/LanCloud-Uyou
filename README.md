@@ -152,15 +152,30 @@ iOS 上两个 App 共用同一套 Keychain 时（自签、同签名重签很常�
 **和原版 LanCloud 能共存吗**
 默认不能，包名相同。需要共存就自己改 `applicationId` 后重新构建。
 
-## iOS 扩展的分支说明
+## iOS 小组件与灵动岛：一条命令装上
 
-iOS 的桌面小组件与实时活动（WidgetKit 扩展、App Group、ActivityKit 桥接）代码在分支
-[`ios-widget-experimental`](https://github.com/LoveI-Livo/LanCloud-Uyou/tree/ios-widget-experimental)，
-没有合进 `main`：当前 GitHub 账号下 macOS runner 起不来（iOS 任务排队后被系统直接取消），
-这段代码没法在 CI 上编译验证。合进主线万一有编译错误，你本地 iOS 构建会直接挂掉。
+iOS 的桌面小组件（WidgetKit）和实时活动（Live Activity / 灵动岛）的源码都在仓库里，但**默认不参与编译**：
+`ios/Runner.xcodeproj` 保持原样，没装扩展时 `flutter build ios` 和原版一模一样，不会因为这段代码挂掉。
 
-要用的时候切到该分支，用 Xcode 打开 `ios/Runner.xcworkspace`，把两个 target 的
-Signing & Capabilities 里 App Group 换成你自己的，再跑一次就行。
+想启用，在 Mac 上执行一次：
+
+```bash
+gem install --no-document xcodeproj   # 只用一次
+ruby tool/ios/add_widget_target.rb
+```
+
+脚本会新建 `LanCloudWidget` 扩展 target（iOS 17.0）、把 `.appex` 嵌进 Runner、给 Runner 打开
+`UYOU_WIDGET` 编译条件、挂上 App Group 权限。重复执行不会重复建 target，脚本本身是幂等的。
+之后用 Xcode 打开 `ios/Runner.xcworkspace`，把两个 target 的 Signing & Capabilities 里的
+App Group 换成你自己的（默认写的是 `group.com.lancloud.lancloud`），签名安装即可。
+
+不想装了：在 Xcode 里删掉 `LanCloudWidget` target，再把 Runner 的
+`SWIFT_ACTIVE_COMPILATION_CONDITIONS` 里的 `UYOU_WIDGET` 删掉。
+
+> 这段代码在 Linux 上只能做语法级校验（CI 里的 `syntax` job 每次都跑：Swift 语法、plist、
+> 安装脚本可执行性）。真正编译需要 macOS runner，而当前账号的 macOS runner 会被 GitHub
+> 直接取消（任务 1 秒内 cancelled、`runner_name` 为空），所以 `build-ios.yml` 里的 `ipa`
+> job 目前出不了包。等账号的 macOS 权限可用后重跑即可，代码不用改。
 
 ## 已知情况
 

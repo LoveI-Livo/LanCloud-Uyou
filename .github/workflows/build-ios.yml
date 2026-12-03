@@ -1,13 +1,75 @@
 name: build-ios
 
-# macOS runner 在私有仓库按分钟计费，这里只做手动触发，不和 APK 构建绑在一起。
+# 两个 job：
+#   syntax —— 在 Linux 上做 Swift 语法、plist、Xcode 工程脚本的静态校验，每次推送都会跑；
+#   ipa    —— 真正编译未签名 IPA，需要 macOS runner。
+#
+# 如果账号下的 macOS runner 不可用（任务会被 instant-cancel、runner_name 为空），
+# ipa 这步会红，但不影响 syntax 的结论；把 macOS 权限/支付方式开起来后重跑就会出包。
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - 'tool/ios/**'
+      - '.github/workflows/build-ios.yml'
 
 jobs:
-  ios:
+  syntax:
+    name: Swift / plist / 工程脚本静态校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: 安装依赖
+        run: |
+          python3 -m pip install --quiet "tree-sitter>=0.25" tree-sitter-swift
+          gem install --no-document xcodeproj
+
+      - name: Swift 语法检查
+        run: |
+          python3 - <<'PY'
+          from tree_sitter import Language, Parser
+          import tree_sitter_swift as tss, pathlib
+          lang = Language(tss.language()); parser = Parser(lang)
+          bad = 0
+          for f in sorted(pathlib.Path('ios').rglob('*.swift')):
+              tree = parser.parse(f.read_bytes())
+              if tree.root_node.has_error:
+                  bad += 1
+                  print(f'语法错误: {f}')
+              else:
+                  print(f'ok: {f}')
+          raise SystemExit(1 if bad else 0)
+          PY
+
+      - name: plist / entitlements 校验
+        run: |
+          python3 - <<'PY'
+          import plistlib, pathlib
+          for pattern in ('*.plist', '*.entitlements'):
+              for f in sorted(pathlib.Path('ios').rglob(pattern)):
+                  with open(f, 'rb') as fh:
+                      plistlib.load(fh)
+                  print('ok:', f)
+          PY
+
+      - name: 小组件安装脚本可执行且幂等
+        run: |
+          cp -r ios /tmp/ios_check
+          IOS_DIR=/tmp/ios_check ruby tool/ios/add_widget_target.rb
+          IOS_DIR=/tmp/ios_check ruby tool/ios/add_widget_target.rb
+          grep -q LanCloudWidget /tmp/ios_check/Runner.xcodeproj/project.pbxproj
+          echo "add_widget_target.rb ok"
+
+  ipa:
     name: iOS 未签名 IPA（优享版）
-    runs-on: macos-14
+    runs-on: macos-latest
+    needs: syntax
     steps:
       - uses: actions/checkout@v4
 

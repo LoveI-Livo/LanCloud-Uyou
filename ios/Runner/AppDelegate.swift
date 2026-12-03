@@ -32,6 +32,14 @@ import UniformTypeIdentifiers
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
 
+    // 桌面小组件 / 实时活动：只有跑过 tool/ios/add_widget_target.rb 之后
+    // （编译条件里带上 UYOU_WIDGET）才会编译进来，默认不影响 iOS 构建。
+    #if UYOU_WIDGET
+    if let widgetRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "LanCloudUyouWidget") {
+      UyouBridge.register(messenger: widgetRegistrar.messenger())
+    }
+    #endif
+
     // 相机拍照通道。
     //
     // Dart 侧的 ProviderFilePicker.takePhoto() 原本只认 Android 的
