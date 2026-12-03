@@ -17,6 +17,7 @@ import '../../core/uyou_preferences.dart';
 import '../../core/uyou_transfer.dart';
 import '../../core/uyou_transfer_manager.dart';
 import '../app_icons.dart';
+import '../live_activity.dart';
 import 'uyou_about_page.dart';
 import 'uyou_login_page.dart';
 import 'uyou_style.dart';
@@ -609,6 +610,23 @@ class _UyouSettingsPageState extends ConsumerState<UyouSettingsPage> {
                     UyouPreferences.save(prefs.copyWith(glassBlur: value)),
               ),
                 ]),
+              const SizedBox(height: 10),
+              UyouCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: ListenableBuilder(
+                  listenable: LiveActivitySettings.instance,
+                  builder: (context, _) {
+                    final live = LiveActivitySettings.instance;
+                    return _switchRow(
+                      context,
+                      title: '实时显示',
+                      subtitle: '首页顶部常驻传输进度（实时活动）',
+                      value: live.enabled,
+                      onChanged: (value) => live.setEnabled(value),
+                    );
+                  },
+                ),
+              ),
               const SizedBox(height: 10),
               _collapsibleSection(
                 context,

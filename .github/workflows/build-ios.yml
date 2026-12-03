@@ -1,0 +1,42 @@
+name: build-ios
+
+# macOS runner 在私有仓库按分钟计费，这里只做手动触发，不和 APK 构建绑在一起。
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: iOS 未签名 IPA（优享版）
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 读取 Flutter 版本
+        id: flutter-version
+        run: |
+          version=$(grep -E '^\s+flutter:\s' pubspec.yaml | head -1 | awk '{print $2}')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: 依赖
+        run: flutter pub get
+
+      - name: 编译未签名 IPA
+        run: flutter build ios --release --no-codesign
+
+      - name: 打包 Payload
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          cd dist && zip -qry LanCloud-Uyou-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanCloud-Uyou-ipa
+          path: dist/*.ipa
+          retention-days: 30
