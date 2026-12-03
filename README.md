@@ -65,8 +65,10 @@
 
 到 [Releases](https://github.com/LoveI-Livo/LanCloud-Uyou/releases) 下载：
 
-- **Android**：`LanCloud-Uyou-*-android.apk`，通用包（arm64-v8a + armeabi-v7a），直接安装
-- **iOS**：`LanCloud-Uyou-v26.1.0-rc.6-ios-unsigned.ipa`（11 MB，arm64，最低 iOS 15.0）
+- **Android**：`LanCloud-Uyou-v26.1.0-rc.6-r4-android.apk`，通用包（arm64-v8a + armeabi-v7a），直接安装
+- **iOS**：两个未签名包，按需要选
+  - `LanCloud-Uyou-v26.1.0-rc.6-ios-unsigned.ipa`：普通包（arm64，最低 iOS 15.0）
+  - `LanCloud-Uyou-v26.1.0-rc.6-ios-widget-unsigned.ipa`：带 `LanCloudWidget.appex`，装好后可以往桌面加小组件
   - **ESign / 爱思助手 / 轻松签**：导入 IPA，用自己的证书签完安装（免费 Apple ID 证书 7 天）
   - **AltStore / Sideloadly**：电脑端用 Apple ID 重签后装到手机
   - **TrollStore**（iOS 14.0–16.6.1 / 17.0）：未签名 IPA 可以直接装，永久不掉签
