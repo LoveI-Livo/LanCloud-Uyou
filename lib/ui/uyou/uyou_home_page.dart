@@ -14,6 +14,7 @@ import '../../core/uyou_preferences.dart';
 import '../../core/uyou_transfer_manager.dart';
 import '../app_icons.dart';
 import '../live_activity.dart';
+import '../motion.dart';
 import '../uyou_drive_page.dart';
 import 'uyou_settings_page.dart';
 import 'uyou_style.dart';
@@ -275,7 +276,10 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
                       ),
                       if (prefs.homeHero) ...[
                         const SizedBox(height: 12),
-                        _heroCard(context, account, prefs),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 40),
+                          child: _heroCard(context, account, prefs),
+                        ),
                       ],
                       if (!_loading && _error == null) _statsRow(context),
                       if (_loading) ...[
@@ -294,7 +298,10 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
                       ],
                       if (prefs.homeQuick && _visibleQuickActions(prefs).isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        _quickActions(prefs),
+                        FadeSlideIn(
+                          delay: const Duration(milliseconds: 120),
+                          child: _quickActions(prefs),
+                        ),
                       ],
                       if (prefs.homeRecent) ...[
                         const SizedBox(height: 18),
