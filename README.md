@@ -152,6 +152,16 @@ iOS 上两个 App 共用同一套 Keychain 时（自签、同签名重签很常�
 **和原版 LanCloud 能共存吗**
 默认不能，包名相同。需要共存就自己改 `applicationId` 后重新构建。
 
+## iOS 扩展的分支说明
+
+iOS 的桌面小组件与实时活动（WidgetKit 扩展、App Group、ActivityKit 桥接）代码在分支
+[`ios-widget-experimental`](https://github.com/LoveI-Livo/LanCloud-Uyou/tree/ios-widget-experimental)，
+没有合进 `main`：当前 GitHub 账号下 macOS runner 起不来（iOS 任务排队后被系统直接取消），
+这段代码没法在 CI 上编译验证。合进主线万一有编译错误，你本地 iOS 构建会直接挂掉。
+
+要用的时候切到该分支，用 Xcode 打开 `ios/Runner.xcworkspace`，把两个 target 的
+Signing & Capabilities 里 App Group 换成你自己的，再跑一次就行。
+
 ## 已知情况
 
 - `flutter test` 共 865 项，860 项通过；其余 5 项（`share_file_sheet_test`、`upload_filter_test`）在上游 rc.6 原始源码上同样失败，属于上游用例与上传策略不同步，不是本仓库引入
