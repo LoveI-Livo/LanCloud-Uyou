@@ -9,6 +9,7 @@ import '../core/account_login.dart';
 import '../core/account_state.dart';
 import '../l10n/l10n.dart';
 import 'app_icons.dart';
+import 'uyou/uyou_login_page.dart';
 import 'common.dart';
 import 'm3e.dart';
 import 'restore_page.dart';
@@ -66,6 +67,15 @@ class LoginEntries extends StatelessWidget {
     if (Navigator.of(context).canPop()) Navigator.of(context).pop(true);
   }
 
+  Future<void> _uyouLogin(BuildContext context) async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const UyouLoginPage(popOnSuccess: true)),
+    );
+    if (!context.mounted || ok != true) return;
+    // 弹窗场景：登录成功后关闭弹窗；首次启动场景由 DualRoot 自动切到优享版界面。
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop(true);
+  }
+
   Future<void> _cookieLogin(BuildContext context) async {
     final ok = await showCookieLoginDialog(context);
     if (!context.mounted || !ok) return;
@@ -87,6 +97,13 @@ class LoginEntries extends StatelessWidget {
         leading: const Icon(Icons.badge_outlined),
         title: Text(l10n.cookieLogin),
         onTap: () => _cookieLogin(context),
+      ),
+      ListTile(
+        leading: const Icon(Icons.workspace_premium_outlined),
+        title: const Text('蓝奏云优享版'),
+        subtitle: const Text('ilanzou.com · 会员 10T 空间'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _uyouLogin(context),
       ),
     ];
     if (onSheet) {

@@ -3,8 +3,8 @@ import 'dart:ffi';
 import 'package:flutter/foundation.dart';
 
 /// 应用信息：发版时与 pubspec.yaml 的 version 一起更新（版本号规范见 README）。
-const String appVersion = '26.1.0-rc.6';
-const int appBuild = 260100306;
+const String appVersion = '26.1.0-rc.6-uyou.5';
+const int appBuild = 260100501;
 
 /// 当前构建类型。发布包不显示后缀，Profile / Debug 统一追加构建标记。
 enum AppBuildMode { debug, profile, release }
@@ -84,8 +84,5 @@ String formatBuildTimeForDisplay(String raw) {
 /// 用户协议 / 隐私政策版本：条款有实质修改时 +1，会重新请求用户同意。
 const int termsVersion = 1;
 
-/// 本机构建是否只做优享版：主界面直接进 UyouRoot，不显示普通版入口。
-///
-/// 默认是优享版；需要普通版时用
-/// `flutter build apk --dart-define=LANCLOUD_NORMAL=true`。
-const bool uyouOnly = !bool.fromEnvironment('LANCLOUD_NORMAL');
+/// 一个 App 同时支持蓝云与蓝奏云优享版；普通版界面通过账号类型区分。
+const bool uyouOnly = false;

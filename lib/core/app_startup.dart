@@ -140,6 +140,8 @@ final class AppStartup {
     if (uid == null) return;
     final account = accountStore.byUid(uid);
     if (account == null) return;
+    // 优享版账号走 ilanzou 的客户端，不能拿普通版接口去解析它的凭据。
+    if (account.isUyou) return;
     try {
       final info = await environment.clientRegistry
           .clientFor(uid, cookie: accountStore.byUid(uid)?.cookie)

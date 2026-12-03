@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app_info.dart';
 import 'data/account_store.dart';
 
 /// 账号列表与当前账号状态的唯一所有者。
@@ -9,9 +8,7 @@ import 'data/account_store.dart';
 /// 阶段 3 过渡期仍复用现有 [AccountStore]：它继续负责持久化、登录信息和当前
 /// uid，`AccountState` 负责生命周期与后续响应式依赖的挂载点。
 class AccountState extends ChangeNotifier {
-  AccountState({AccountStore? store})
-    : store =
-          store ?? (uyouOnly ? AccountStore.namespaced('uyou') : AccountStore());
+  AccountState({AccountStore? store}) : store = store ?? AccountStore();
 
   final AccountStore store;
 

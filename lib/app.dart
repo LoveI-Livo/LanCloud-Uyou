@@ -9,7 +9,6 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:path/path.dart' as p;
 
 import 'core/account_state.dart';
-import 'core/app_info.dart';
 import 'core/agreements.dart';
 import 'core/app_runtime_state.dart';
 import 'core/api/lanzou_client_registry.dart';
@@ -34,7 +33,6 @@ import 'core/window_frame.dart';
 import 'l10n/delegates.dart';
 import 'l10n/l10n.dart';
 import 'ui/account_drive_page.dart';
-import 'ui/uyou/uyou_root.dart';
 import 'ui/drive_page.dart' show showFolderPicker;
 import 'ui/desktop_drop_target.dart';
 import 'ui/drop_actions.dart';
@@ -327,7 +325,7 @@ class _AgreementGateState extends State<AgreementGate> {
           ? FirstRunTerms(onAccepted: () => setState(() => _accepted = true))
           // 自动检测到新版本时，在任意页面主动提醒一次（条款同意之后才挂上）
           : UpdatePromptHost(
-              child: uyouOnly ? const UyouRoot() : const RootShell(),
+              child: const RootShell(),
             ),
     );
     return AnimatedSwitcher(

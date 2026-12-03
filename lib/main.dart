@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/app_composition_root.dart';
 import 'core/app_environment.dart';
-import 'core/app_info.dart';
 import 'core/app_log.dart';
 import 'core/app_startup.dart';
 import 'core/download_path_service.dart';
@@ -70,7 +69,7 @@ Future<void> main() async {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'foreground_service',
-        channelName: uyouOnly ? '蓝奏云优享' : '蓝云',
+        channelName: '蓝云',
         channelDescription: '传输进行中时保持后台运行',
         channelImportance: NotificationChannelImportance.LOW,
         priority: NotificationPriority.LOW,

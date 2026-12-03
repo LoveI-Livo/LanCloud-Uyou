@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'uyou/uyou_login_page.dart';
+import 'uyou_membership_card.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -668,6 +670,7 @@ class _ProfilePageState extends riverpod.ConsumerState<ProfilePage>
               ProfileAccountTile(
                 onSwitchAccount: () => _showAccountSwitcher(context),
               ),
+              const UyouMembershipCard(),
               ..._webLinkTiles(context),
             ],
           ),
@@ -1102,6 +1105,7 @@ class _ProfilePageState extends riverpod.ConsumerState<ProfilePage>
             ProfileAccountTile(
               onSwitchAccount: () => _showAccountSwitcher(context),
             ),
+            const UyouMembershipCard(),
             ..._webLinkTiles(context),
           ],
         ),
@@ -1215,7 +1219,7 @@ class _ProfilePageState extends riverpod.ConsumerState<ProfilePage>
                   label: account.nickname.isEmpty
                       ? l10n.accountUid(account.uid)
                       : account.nickname,
-                  subtitle: l10n.uidLabel(account.uid),
+                  subtitle: '${account.kindLabel} · ${l10n.uidLabel(account.uid)}',
                   selected: account.uid == accountState.store.activeUid,
                   singleSelect: true,
                   onTap: () async {
@@ -1228,6 +1232,21 @@ class _ProfilePageState extends riverpod.ConsumerState<ProfilePage>
                     await session.switchAccount(account.uid);
                   },
                 ),
+              M3ePickTile.action(
+                label: '添加优享版账号',
+                leading: const Icon(Icons.workspace_premium_outlined),
+                onTap: () async {
+                  Navigator.of(context).pop();
+                  final ok = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => const UyouLoginPage(popOnSuccess: true),
+                    ),
+                  );
+                  if (ok == true) {
+                    ref.read(accountStateProvider).notifyAccountChanged();
+                  }
+                },
+              ),
               M3ePickTile.action(
                 label: l10n.addAccount,
                 leading: const Icon(Icons.add),

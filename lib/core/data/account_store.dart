@@ -114,6 +114,27 @@ class AccountStore {
       }
       activeUid = await _storage.read(key: _keyActive);
 
+      if (namespace == null) {
+        // 双端合一：早先优享版把账号写在 lancloud_uyou_accounts 里，
+        // 现在两边共用一份账号表，首次启动时把旧命名空间的账号并进来。
+        final uyouRaw = await _storage.read(key: 'lancloud_uyou_accounts');
+        if (uyouRaw != null && uyouRaw.isNotEmpty) {
+          final List<dynamic> list = jsonDecode(uyouRaw) as List<dynamic>;
+          final merged = list
+              .map((e) => Account.fromJson((e as Map).cast<String, dynamic>()))
+              .where((a) => byUid(a.uid) == null)
+              .toList();
+          if (merged.isNotEmpty) {
+            accounts = <Account>[...accounts, ...merged];
+            final uyouActive = await _storage.read(key: 'lancloud_uyou_active_uid');
+            if (activeUid == null && uyouActive != null) {
+              activeUid = uyouActive;
+            }
+            await _save();
+          }
+        }
+      }
+
       if (namespace != null) {
         // 旧版本和普通版共用 lancloud_accounts / lancloud_active_uid。
         // 1. 第一次启用命名空间时，把旧键里的优享账号迁到新键；

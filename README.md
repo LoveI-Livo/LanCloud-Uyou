@@ -2,7 +2,7 @@
 
 # 蓝奏云优享
 
-一个面向 **蓝奏云优享版（ilanzou.com）** 的第三方客户端。基于 [LanCloud](https://github.com/Tgaisen/LanCloud) `v26.1.0-rc.6` 源码二次开发，补上优享会员的账号体系、会员权益展示与一套自绘的玻璃界面。
+一个客户端同时登录 **蓝云（lanzou.com）** 和 **蓝奏云优享版（ilanzou.com）**。界面沿用上游 LanCloud 的整套页面（首页 / 网盘 / 传输 / 收藏 / 我的），只为优享账号补上登录、会员权益与容量显示，两个版本共用同一份账号列表。
 
 <p>
 <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white">

@@ -74,7 +74,7 @@ class _UyouLoginPageState extends ConsumerState<UyouLoginPage> {
       ref.read(accountStateProvider).notifyAccountChanged();
       if (!mounted) return;
       if (widget.popOnSuccess && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
         return;
       }
       setState(() => _loading = false);
