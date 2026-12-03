@@ -404,19 +404,67 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
         final nickname = identity.name.isNotEmpty ? identity.name : fallback;
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: UyouStyle.coverGradient(prefs.coverStyle),
-            borderRadius: BorderRadius.circular(prefs.cornerRadius + 4),
+            borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: UyouStyle.indigo.withValues(alpha: 0.28),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
+                color: const Color(0xFF0B2E63).withValues(alpha: 0.26),
+                blurRadius: 34,
+                spreadRadius: -8,
+                offset: const Offset(0, 16),
               ),
             ],
           ),
-          child: Column(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: UyouStyle.coverGradient(prefs.coverStyle),
+                    ),
+                  ),
+                ),
+                // 玻璃镜面：左上角一团高光 + 底部压暗，让渐变不「平」。
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(-0.65, -0.85),
+                          radius: 1.1,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.34),
+                            Colors.white.withValues(alpha: 0.06),
+                            Colors.transparent,
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            const Color(0xFF06101F).withValues(alpha: 0.22),
+                          ],
+                          stops: const [0.55, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -520,7 +568,11 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
               ),
             ],
           ),
-        );
+        ),
+      ],
+    ),
+  ),
+);
       },
     );
   }

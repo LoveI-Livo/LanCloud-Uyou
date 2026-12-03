@@ -4,13 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/physics.dart' show Simulation, SpringDescription;
 import 'package:material_ui/material_ui.dart';
 
-/// 绘制式清透玻璃。
+/// 液态玻璃（Liquid Glass）。
 ///
-/// 和单纯 `BackdropFilter` 的区别：模糊只负责「折射背景」，玻璃本身的通透感、
-/// 边缘厚度、镜面高光、内阴影全部由 [GlassPainter] 画出来，所以：
-/// * 深浅色主题下都不会发灰；
-/// * 边角有一圈真正的「玻璃厚度」高光，而不是一条生硬的描边；
-/// * 斜向有一条很淡的反光带，滑动时能看出镜面在动。
+/// 思路和 iOS 26 的那套一致：**模糊负责折射，绘制负责材质**。
+/// * [BackdropFilter] 只做高斯模糊 + 轻微提饱和，让背后的内容变成「毛玻璃后面的光」；
+/// * 玻璃本身的通透度、边缘厚度、镜面高光、内侧暗边全部由 [GlassPainter] 画；
+/// * 不做颗粒噪点、不叠多层描边——这两样是最容易显出「AI 味」的地方。
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -22,14 +21,16 @@ class GlassSurface extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.highlight = 1,
     this.shadow = true,
-    this.grain = true,
+    this.grain = false,
+    this.saturation = 1.25,
+    this.interactive = false,
   });
 
   final Widget child;
   final double radius;
   final double blur;
 
-  /// 玻璃底色透明度：越低越通透。
+  /// 玻璃底色浓度：0 全透，1 接近实心。
   final double opacity;
 
   /// 额外染色（默认取主题 surface）。
@@ -43,29 +44,34 @@ class GlassSurface extends StatelessWidget {
   /// 是否绘制外投影。
   final bool shadow;
 
-  /// 是否叠加极细颗粒，避免大面积渐变出现色带。
+  /// 保留参数兼容旧调用，已不再绘制噪点。
   final bool grain;
+
+  /// 背景提饱和，玻璃后面的颜色会更「活」。
+  final double saturation;
+
+  /// 可交互玻璃：高光更亮一点，用于底栏、按钮。
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = MediaQuery.maybePlatformBrightnessOf(context) ==
-        Brightness.dark;
-    final Color base = tint ?? (dark ? const Color(0xFF14151A) : const Color(0xFFFFFFFF));
+    final bool dark = MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark;
+    final Color base = tint ?? (dark ? const Color(0xFF15171C) : const Color(0xFFFFFFFF));
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: shadow
             ? [
                 BoxShadow(
-                  color: const Color(0xFF000000).withValues(alpha: dark ? 0.42 : 0.10),
-                  blurRadius: 26,
-                  spreadRadius: -6,
-                  offset: const Offset(0, 12),
+                  color: const Color(0xFF0B1220).withValues(alpha: dark ? 0.38 : 0.08),
+                  blurRadius: 30,
+                  spreadRadius: -8,
+                  offset: const Offset(0, 14),
                 ),
                 BoxShadow(
-                  color: const Color(0xFF000000).withValues(alpha: dark ? 0.24 : 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
+                  color: const Color(0xFF0B1220).withValues(alpha: dark ? 0.20 : 0.04),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
                 ),
               ]
             : null,
@@ -77,7 +83,7 @@ class GlassSurface extends StatelessWidget {
           children: [
             Positioned.fill(
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                filter: _frosted(blur),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -88,8 +94,7 @@ class GlassSurface extends StatelessWidget {
                   base: base,
                   opacity: opacity,
                   dark: dark,
-                  highlight: highlight,
-                  grain: grain,
+                  highlight: highlight * (interactive ? 1.15 : 1),
                 ),
               ),
             ),
@@ -99,9 +104,27 @@ class GlassSurface extends StatelessWidget {
       ),
     );
   }
+
+  /// 先模糊，再提一点饱和度和亮度——真实毛玻璃会把背后的颜色「提纯」。
+  ui.ImageFilter _frosted(double sigma) {
+    final ui.ImageFilter blur = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+    if (saturation <= 1.0) return blur;
+    const double lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    final double s = saturation;
+    final List<double> matrix = <double>[
+      lr * (1 - s) + s, lg * (1 - s), lb * (1 - s), 0, 0, //
+      lr * (1 - s), lg * (1 - s) + s, lb * (1 - s), 0, 0, //
+      lr * (1 - s), lg * (1 - s), lb * (1 - s) + s, 0, 0, //
+      0, 0, 0, 1, 0,
+    ];
+    return ui.ImageFilter.compose(
+      outer: ui.ColorFilter.matrix(matrix),
+      inner: blur,
+    );
+  }
 }
 
-/// 玻璃的「材质」本身：底色渐变 + 厚度边 + 镜面高光 + 内侧暗边。
+/// 玻璃的「材质」本身：底色 + 顶部镜面 + 底部内侧暗边 + 一圈厚度过渡。
 class GlassPainter extends CustomPainter {
   GlassPainter({
     required this.radius,
@@ -109,7 +132,7 @@ class GlassPainter extends CustomPainter {
     required this.opacity,
     required this.dark,
     this.highlight = 1,
-    this.grain = true,
+    this.grain = false,
   });
 
   final double radius;
@@ -117,6 +140,8 @@ class GlassPainter extends CustomPainter {
   final double opacity;
   final bool dark;
   final double highlight;
+
+  /// 兼容旧参数，不再使用。
   final bool grain;
 
   @override
@@ -125,96 +150,86 @@ class GlassPainter extends CustomPainter {
     final Rect rect = Offset.zero & size;
     final RRect rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
-    // 1) 底色：上亮下暗，模拟光线从上打下来。
-    final Paint fill = Paint()
-      ..shader = ui.Gradient.linear(
-        rect.topCenter,
-        rect.bottomCenter,
-        [
-          base.withValues(alpha: (opacity * (dark ? 0.92 : 0.66)).clamp(0, 1)),
-          base.withValues(alpha: (opacity * (dark ? 0.70 : 0.50)).clamp(0, 1)),
-          base.withValues(alpha: (opacity * (dark ? 0.86 : 0.62)).clamp(0, 1)),
-        ],
-        const [0.0, 0.62, 1.0],
-      );
-    canvas.drawRRect(rrect, fill);
+    // 1) 底色：极淡的一层，越往下越实一点，模拟光从上方穿透。
+    final double o = opacity.clamp(0.0, 0.9);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          rect.topCenter,
+          rect.bottomCenter,
+          <Color>[
+            base.withValues(alpha: (o * (dark ? 0.66 : 0.56)).clamp(0.0, 1.0)),
+            base.withValues(alpha: (o * (dark ? 0.72 : 0.62)).clamp(0.0, 1.0)),
+            base.withValues(alpha: (o * (dark ? 0.62 : 0.50)).clamp(0.0, 1.0)),
+          ],
+          const <double>[0.0, 0.55, 1.0],
+        ),
+    );
 
-    // 2) 斜向反光带：一条从左上到右下的柔和亮带，滑动时随位移变化。
     canvas.save();
     canvas.clipRRect(rrect);
-    final Paint sheen = Paint()
-      ..shader = ui.Gradient.linear(
-        rect.topLeft,
-        rect.bottomRight,
-        [
-          const Color(0xFFFFFFFF).withValues(alpha: 0.0),
-          const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.055 : 0.14),
-          const Color(0xFFFFFFFF).withValues(alpha: 0.0),
-        ],
-        const [0.12, 0.42, 0.72],
-      );
-    canvas.drawRect(rect, sheen);
 
-    // 3) 底部内侧暗边：玻璃越靠下越「厚」。
-    final Paint bottomShade = Paint()
-      ..shader = ui.Gradient.linear(
-        rect.bottomCenter.translate(0, -size.height * 0.34),
-        rect.bottomCenter,
-        [
-          const Color(0xFF000000).withValues(alpha: 0.0),
-          const Color(0xFF000000).withValues(alpha: dark ? 0.26 : 0.06),
-        ],
-      );
-    canvas.drawRect(rect, bottomShade);
-    canvas.restore();
-
-    // 4) 厚度边：外圈一条亮度渐变的描边（上亮下暗），这是「玻璃感」的关键。
-    final Paint rim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..shader = ui.Gradient.linear(
-        rect.topLeft,
-        rect.bottomRight,
-        [
-          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.42 : 0.95) * highlight),
-          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.12 : 0.42) * highlight),
-          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.26 : 0.62) * highlight),
-        ],
-        const [0.0, 0.55, 1.0],
-      );
-    canvas.drawRRect(
-      rrect.deflate(0.55),
-      rim,
-    );
-
-    // 5) 顶部一道镜面高光：只压在上沿，宽度略窄，像光打在圆角上。
-    canvas.save();
-    canvas.clipRRect(rrect.deflate(1.2));
+    // 2) 顶部镜面：一团被圆角切掉的高光，位置偏左，像窗户光。
     final Paint specular = Paint()
-      ..shader = ui.Gradient.linear(
-        rect.topCenter.translate(0, -size.height * 0.1),
-        rect.topCenter.translate(0, size.height * 0.30),
-        [
-          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.30 : 0.68) * highlight),
+      ..shader = ui.Gradient.radial(
+        Offset(size.width * 0.30, -size.height * 0.10),
+        math.max(size.width, size.height) * 0.95,
+        <Color>[
+          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.10 : 0.34) * highlight),
+          const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.03 : 0.10) * highlight),
           const Color(0xFFFFFFFF).withValues(alpha: 0.0),
         ],
+        const <double>[0.0, 0.42, 1.0],
       );
+    canvas.drawRect(rect, specular);
+
+    // 3) 底部内侧暗边：玻璃越靠下越厚。
     canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height * 0.34),
-      specular,
+      Rect.fromLTRB(0, size.height * 0.62, size.width, size.height),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, size.height * 0.62),
+          rect.bottomCenter,
+          <Color>[
+            const Color(0xFF0B1220).withValues(alpha: 0.0),
+            const Color(0xFF0B1220).withValues(alpha: dark ? 0.22 : 0.05),
+          ],
+        ),
+    );
+
+    // 4) 右下角的折射暗角：让边缘有一点「弯」的错觉。
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          rect.center,
+          rect.bottomRight,
+          <Color>[
+            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
+            const Color(0xFF0B1220).withValues(alpha: dark ? 0.14 : 0.03),
+          ],
+        ),
     );
     canvas.restore();
 
-    // 6) 颗粒：极淡的噪点，避免大圆角渐变出现色带。
-    if (grain && size.width > 24) {
-      final Paint dots = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.02 : 0.05);
-      const int rows = 26;
-      for (int i = 0; i < rows; i++) {
-        final double y = (i + 0.5) / rows * size.height;
-        final double dx = (i.isEven ? 1 : -1) * 6.0;
-        canvas.drawCircle(Offset(size.width * 0.18 + dx, y), 0.6, dots);
-      }
-    }
+    // 5) 厚度边：不是一条匀色描边，而是沿对角线的明暗过渡。
+    canvas.drawRRect(
+      rrect.deflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..shader = ui.Gradient.linear(
+          rect.topLeft,
+          rect.bottomRight,
+          <Color>[
+            const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.34 : 0.85) * highlight),
+            const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.06 : 0.16) * highlight),
+            const Color(0xFFFFFFFF).withValues(alpha: (dark ? 0.22 : 0.48) * highlight),
+          ],
+          const <double>[0.0, 0.52, 1.0],
+        ),
+    );
   }
 
   @override
@@ -227,9 +242,6 @@ class GlassPainter extends CustomPainter {
 }
 
 /// 悬浮玻璃底栏：选中块是一块会「滑过去」的玻璃透镜。
-///
-/// 透镜和底栏是两层玻璃：底栏整体模糊背景，透镜在此基础上再叠一层更亮的
-/// 高光与折射边缘，移动时透镜的镜面反光会随速度拉长，像真的在玻璃上滑动。
 class GlassTabBar extends StatefulWidget {
   const GlassTabBar({
     super.key,
@@ -238,9 +250,9 @@ class GlassTabBar extends StatefulWidget {
     required this.onSelected,
     this.height = 58,
     this.radius = 30,
-    this.blur = 22,
+    this.blur = 24,
     this.showLabels = true,
-    this.padding = const EdgeInsets.all(5),
+    this.padding = const EdgeInsets.all(4),
   });
 
   final int index;
@@ -277,8 +289,7 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
     _from = widget.index.toDouble();
     _to = _from;
     _lastValue = _from;
-    _controller = AnimationController(vsync: this, value: 1)
-      ..addListener(_trackVelocity);
+    _controller = AnimationController(vsync: this, value: 1)..addListener(_trackVelocity);
   }
 
   @override
@@ -292,7 +303,7 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
         ..value = 0
         ..animateWith(
           _SpringSimulation(
-            const SpringDescription(mass: 1, stiffness: 420, damping: 34),
+            const SpringDescription(mass: 1, stiffness: 460, damping: 36),
             0,
             1,
             _velocity.clamp(-6.0, 6.0),
@@ -307,12 +318,9 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
     _lastValue = v;
   }
 
-  /// 弹簧会略微冲过 1 再回弹，这里保留一点过冲，透镜才不会「急刹」。
   double get _current {
     final double v = _controller.value.clamp(-0.12, 1.12);
-    final double eased = v < 0.5
-        ? 2 * v * v
-        : 1 - math.pow(-2 * v + 2, 2).toDouble() / 2;
+    final double eased = v < 0.5 ? 2 * v * v : 1 - math.pow(-2 * v + 2, 2).toDouble() / 2;
     return _from + (_to - _from) * eased;
   }
 
@@ -331,41 +339,40 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
         final int count = widget.items.length;
         final double innerWidth = constraints.maxWidth - widget.padding.horizontal;
         final double cell = innerWidth / count;
-        final double lensWidth = cell - 6;
+        final double lensWidth = cell - 4;
         return SizedBox(
           height: widget.height,
           child: GlassSurface(
             radius: widget.radius,
             blur: widget.blur,
-            opacity: dark ? 0.34 : 0.30,
+            opacity: dark ? 0.74 : 0.66,
             padding: widget.padding,
+            interactive: true,
             child: Stack(
               clipBehavior: Clip.none,
-              children: [
-                // 透镜：跟着手指/点击移动的那块玻璃。
+              children: <Widget>[
                 AnimatedBuilder(
                   animation: _controller,
                   builder: (context, _) {
                     final double pos = _current;
-                    final double left = pos * cell + 3;
-                    final double stretch = (_velocity.abs() * 0.6).clamp(0.0, 8.0);
+                    final double left = pos * cell + 2;
+                    final double stretch = (_velocity.abs() * 0.5).clamp(0.0, 7.0);
                     return Positioned(
                       left: left - stretch / 2,
-                      top: 2,
+                      top: 1,
                       width: lensWidth + stretch,
-                      height: widget.height - widget.padding.vertical - 4,
+                      height: widget.height - widget.padding.vertical - 2,
                       child: _Lens(
-                        radius: (widget.height - widget.padding.vertical - 4) / 2,
+                        radius: (widget.height - widget.padding.vertical - 2) / 2,
                         accent: accent,
                         dark: dark,
                         velocity: _velocity,
-                        progress: pos,
                       ),
                     );
                   },
                 ),
                 Row(
-                  children: [
+                  children: <Widget>[
                     for (int i = 0; i < count; i++)
                       Expanded(
                         child: _TabButton(
@@ -392,29 +399,21 @@ class _Lens extends StatelessWidget {
     required this.accent,
     required this.dark,
     required this.velocity,
-    required this.progress,
   });
 
   final double radius;
   final Color accent;
   final bool dark;
   final double velocity;
-  final double progress;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: CustomPaint(
-          painter: _LensPainter(
-            radius: radius,
-            accent: accent,
-            dark: dark,
-            velocity: velocity,
-            progress: progress,
-          ),
+          painter: _LensPainter(radius: radius, accent: accent, dark: dark, velocity: velocity),
         ),
       ),
     );
@@ -427,104 +426,88 @@ class _LensPainter extends CustomPainter {
     required this.accent,
     required this.dark,
     required this.velocity,
-    required this.progress,
   });
 
   final double radius;
   final Color accent;
   final bool dark;
   final double velocity;
-  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Rect rect = Offset.zero & size;
     final RRect rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
-    // 透镜底色：主题色极淡地铺一层，保持「有色玻璃」。
+    // 透镜底色：几乎是纯白的一层，只有一点点主题色。
     canvas.drawRRect(
       rrect,
       Paint()
         ..shader = ui.Gradient.linear(
-          rect.topLeft,
-          rect.bottomRight,
-          [
-            accent.withValues(alpha: dark ? 0.30 : 0.16),
-            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.10 : 0.34),
-            accent.withValues(alpha: dark ? 0.22 : 0.12),
+          rect.topCenter,
+          rect.bottomCenter,
+          <Color>[
+            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.16 : 0.72),
+            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.08 : 0.44),
           ],
-          const [0.0, 0.5, 1.0],
         ),
     );
 
-    // 透镜内部的高光片：顶部一条亮面 + 底部一条暗面，做出凸透镜厚度。
     canvas.save();
     canvas.clipRRect(rrect);
+
+    // 主题色只在底部透一点点，避免整块变紫变蓝。
     canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height * 0.5),
-      Paint()
-        ..shader = ui.Gradient.linear(
-          rect.topCenter,
-          rect.center,
-          [
-            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.20 : 0.55),
-            const Color(0xFFFFFFFF).withValues(alpha: 0.0),
-          ],
-        ),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height * 0.55, size.width, size.height * 0.45),
+      Rect.fromLTRB(0, size.height * 0.55, size.width, size.height),
       Paint()
         ..shader = ui.Gradient.linear(
           rect.center,
           rect.bottomCenter,
-          [
-            const Color(0xFF000000).withValues(alpha: 0.0),
-            accent.withValues(alpha: dark ? 0.26 : 0.10),
+          <Color>[
+            accent.withValues(alpha: 0.0),
+            accent.withValues(alpha: dark ? 0.20 : 0.10),
           ],
         ),
     );
 
-    // 速度拉出来的反光：往运动方向偏移，越快越明显。
-    final double offset = (velocity * 0.02).clamp(-0.35, 0.35);
+    // 滑动时的高光：越快越明显，方向跟着运动方向偏。
+    final double offset = (velocity * 0.02).clamp(-0.3, 0.3);
     canvas.drawRect(
       rect,
       Paint()
         ..shader = ui.Gradient.linear(
-          Offset(size.width * (-0.2 + offset), 0),
-          Offset(size.width * (0.9 + offset), size.height),
-          [
+          Offset(size.width * (-0.3 + offset), 0),
+          Offset(size.width * (1.0 + offset), size.height),
+          <Color>[
             const Color(0xFFFFFFFF).withValues(alpha: 0.0),
-            const Color(0xFFFFFFFF).withValues(alpha: (0.08 + velocity.abs() * 0.01).clamp(0.0, 0.18)),
+            const Color(0xFFFFFFFF).withValues(alpha: (0.05 + velocity.abs() * 0.012).clamp(0.0, 0.16)),
             const Color(0xFFFFFFFF).withValues(alpha: 0.0),
           ],
-          const [0.0, 0.45, 1.0],
+          const <double>[0.0, 0.5, 1.0],
         ),
     );
     canvas.restore();
 
-    // 透镜边缘：比底栏更亮的一圈。
     canvas.drawRRect(
-      rrect.deflate(0.6),
+      rrect.deflate(0.5),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0
+        ..strokeWidth = 0.8
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          [
-            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.42 : 0.90),
-            const Color(0xFFFFFFFF).withValues(alpha: 0.10),
-            accent.withValues(alpha: dark ? 0.30 : 0.20),
+          <Color>[
+            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.30 : 0.90),
+            const Color(0xFFFFFFFF).withValues(alpha: 0.12),
+            const Color(0xFFFFFFFF).withValues(alpha: dark ? 0.16 : 0.40),
           ],
-          const [0.0, 0.6, 1.0],
+          const <double>[0.0, 0.6, 1.0],
         ),
     );
   }
 
   @override
   bool shouldRepaint(covariant _LensPainter old) =>
-      old.accent != accent || old.dark != dark || old.velocity != velocity || old.progress != progress;
+      old.accent != accent || old.dark != dark || old.velocity != velocity;
 }
 
 class _TabButton extends StatefulWidget {
@@ -560,36 +543,31 @@ class _TabButtonState extends State<_TabButton> {
         widget.onTap();
       },
       child: AnimatedScale(
-        duration: const Duration(milliseconds: 140),
+        duration: const Duration(milliseconds: 130),
         curve: Curves.easeOut,
-        scale: _pressed ? 0.94 : 1,
+        scale: _pressed ? 0.93 : 1,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedSlide(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              offset: Offset(0, widget.selected && widget.showLabel ? -0.06 : 0),
-              child: AnimatedScale(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutBack,
-                scale: widget.selected ? 1.08 : 1,
-                child: Icon(
-                  widget.selected ? widget.item.activeIcon : widget.item.icon,
-                  size: 23,
-                  color: color,
-                ),
+          children: <Widget>[
+            AnimatedScale(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutBack,
+              scale: widget.selected ? 1.06 : 1,
+              child: Icon(
+                widget.selected ? widget.item.activeIcon : widget.item.icon,
+                size: 22,
+                color: color,
               ),
             ),
-            if (widget.showLabel) ...[
-              const SizedBox(height: 3),
+            if (widget.showLabel) ...<Widget>[
+              const SizedBox(height: 2),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 200),
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: 10,
                   height: 1.05,
-                  letterSpacing: 0.1,
-                  fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 0.2,
+                  fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
                   color: color,
                 ),
                 child: Text(widget.item.label),

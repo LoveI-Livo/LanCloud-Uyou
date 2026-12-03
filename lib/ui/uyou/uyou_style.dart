@@ -42,7 +42,7 @@ class UyouStyle {
       _ => const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF1C6FFF), Color(0xFF6B5BFF), Color(0xFF9A4DFF)],
+        colors: [Color(0xFF0B2E63), Color(0xFF1457C8), Color(0xFF2E9BFF)],
       ),
     };
   }
@@ -60,15 +60,11 @@ class UyouStyle {
     colors: [Color(0xFF3A2C12), Color(0xFF6B4E1C), Color(0xFFC79A45)],
   );
 
-  static BoxDecoration card(ColorScheme scheme, {double? radius}) =>
-      BoxDecoration(
-        color: scheme.surfaceContainerLow.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(radius ?? UyouStyle.radius),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.35),
-          width: 0.6,
-        ),
-      );
+  /// 面板底色：不描边、只留一层很淡的填充，边界交给玻璃的厚度高光去交代。
+  static BoxDecoration card(ColorScheme scheme, {double? radius}) => BoxDecoration(
+    color: scheme.surface.withValues(alpha: 0.42),
+    borderRadius: BorderRadius.circular(radius ?? UyouStyle.radius),
+  );
 
   static BoxDecoration iconTile(Color color) => BoxDecoration(
     color: color.withValues(alpha: 0.14),
@@ -169,10 +165,11 @@ class UyouCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return GlassSurface(
+      radius: 26,
+      blur: 20,
+      opacity: 0.34,
       padding: padding,
-      decoration: UyouStyle.card(scheme),
       child: child,
     );
   }
