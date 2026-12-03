@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">蓝奏云优享</string>
+    <string name="uyou_widget_desc">显示优享会员容量与传输进度</string>
 </resources>

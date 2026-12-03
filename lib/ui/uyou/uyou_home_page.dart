@@ -12,6 +12,7 @@ import '../../core/uyou_identity.dart';
 import '../../core/uyou_member_mode.dart';
 import '../../core/uyou_preferences.dart';
 import '../../core/uyou_transfer_manager.dart';
+import '../../core/uyou_widget_bridge.dart';
 import '../app_icons.dart';
 import '../live_activity.dart';
 import '../motion.dart';
@@ -76,6 +77,7 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
     } else if (profileChanged) {
       _refreshProfile();
     }
+    _syncWidget();
   }
 
   Future<void> _refreshProfile() async {
@@ -124,6 +126,7 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
         _files = list.files;
         _loading = false;
       });
+      _syncWidget();
       // 顺手把昵称/等级写回账号，切换账号时显示一致。
       try {
         final store = ref.read(accountStateProvider).store;
@@ -140,6 +143,17 @@ class _UyouHomePageState extends ConsumerState<UyouHomePage> {
         _error = e is IlanzouException ? e.message : '加载失败：$e';
       });
     }
+  }
+
+  /// 把容量与传输进度推给桌面小组件；没加组件时原生侧会直接忽略。
+  void _syncWidget() {
+    final profile = _profile;
+    if (profile == null) return;
+    final total = profile.totalBytes;
+    UyouWidgetBridge.sync(
+      storageText: '${profile.usedText} / ${profile.totalText}',
+      usedRatio: total > 0 ? profile.usedBytes / total : 0,
+    );
   }
 
   void _openDrive({String? action}) {

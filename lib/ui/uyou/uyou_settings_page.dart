@@ -18,6 +18,7 @@ import '../../core/uyou_transfer.dart';
 import '../../core/uyou_transfer_manager.dart';
 import '../app_icons.dart';
 import '../live_activity.dart';
+import '../../core/uyou_widget_bridge.dart';
 import 'uyou_about_page.dart';
 import 'uyou_login_page.dart';
 import 'uyou_style.dart';
@@ -180,6 +181,7 @@ class _UyouSettingsPageState extends ConsumerState<UyouSettingsPage> {
     if (ok != true) return;
     ref.read(uyouSessionProvider).remove(account.uid);
     await ref.read(accountSessionProvider).removeAccount(account.uid);
+    await UyouWidgetBridge.clear();
   }
 
   void _showAccounts() {

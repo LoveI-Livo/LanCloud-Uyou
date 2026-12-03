@@ -104,6 +104,35 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // 桌面小组件：Dart 侧把容量 / 传输进度推进来，这里落盘并触发重绘。
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "lancloud/uyou_widget",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "update" -> {
+                    try {
+                        UyouWidgetStore.save(
+                            applicationContext,
+                            call.argument<String>("storageText") ?: "",
+                            call.argument<Double>("usedRatio") ?: 0.0,
+                            call.argument<String>("transferTitle"),
+                            call.argument<String>("transferSub"),
+                            call.argument<Boolean>("hasTransfer") ?: false,
+                        )
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("widget_failed", e.message, null)
+                    }
+                }
+                "clear" -> {
+                    UyouWidgetStore.save(applicationContext, "", 0.0, null, null, false)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         val installer = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "lancloud/installer",
