@@ -47,17 +47,6 @@ class UyouWidgetBridge {
             : '${task.statusText} · ${task.sizeText}'.trim(),
         'hasTransfer': task != null,
       });
-      if (task == null) {
-        // iOS：没有任务时收掉锁屏 / 灵动岛上的实时活动。
-        await _channel.invokeMethod<void>('liveEnd');
-      } else {
-        await _channel.invokeMethod<void>('liveUpdate', {
-          'transferTitle': task.name,
-          'transferSub': '${task.statusText} · ${task.sizeText}'.trim(),
-          'usedRatio': task.progress,
-          'isUpload': task.kind == UyouTransferKind.upload,
-        });
-      }
     } catch (_) {
       // 老版本原生侧没有这个通道，或者当前平台不支持：忽略。
     }
