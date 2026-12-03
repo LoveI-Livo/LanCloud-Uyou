@@ -38,6 +38,10 @@ import UniformTypeIdentifiers
     // ACTION_IMAGE_CAPTURE；iOS 上没有这条原生通道，点「拍一张」直接抛
     // no_camera，相机功能等于不存在。这里用系统相机控制器把这条路补上，
     // 拍完把图片写进临时目录并把路径返回给 Dart。
+    if let widgetRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "LanCloudUyouWidget") {
+      UyouBridge.register(messenger: widgetRegistrar.messenger())
+    }
+
     guard
       let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LanCloudCamera")
     else { return }
