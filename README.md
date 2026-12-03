@@ -99,6 +99,19 @@ lib/
     └── uyou/                        # 首页 / 登录 / 我的 / 设置 / 传输 / 回收站 / 关于
 ```
 
+## 安装包
+
+Release 页有构建好的 APK：`v26.1.0-rc.6-uyou`（arm64 + armeabi-v7a 通用包，71 MB）。
+每次推 `main`，`.github/workflows/build-uyou.yml` 都会用 Flutter 3.47.9 重新出包，
+产物在 Actions 的 artifact 里。
+
+## 还没做的
+
+- **桌面小组件（AppWidget / WidgetKit）**：需要在 `android/` 和 `ios/` 里各写一套原生
+  Widget，再把容量 / 传输进度通过 MethodChannel 推过去，属于原生模块，这一版没动。
+- **系统级实时活动**：iOS 的 Live Activity 需要单独的 Widget Extension target；
+  Android 侧目前是前台服务通知里带进度，首页的实时活动胶囊是 App 内的实现。
+
 ## 说明
 
 - 基线版权与许可证沿用原项目（见 `LICENSE`），上游说明保留在 `README_UPSTREAM.md`。
