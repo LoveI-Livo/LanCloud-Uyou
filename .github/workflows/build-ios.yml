@@ -110,3 +110,53 @@ jobs:
           name: LanCloud-Uyou-ipa-${{ matrix.os }}
           path: dist/*.ipa
           retention-days: 30
+
+  ipa-widget:
+    name: iOS 未签名 IPA（含小组件，${{ matrix.os }}）
+    runs-on: ${{ matrix.os }}
+    needs: syntax
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [macos-15-intel, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 读取 Flutter 版本
+        id: flutter-version
+        run: |
+          version=$(grep -E '^\s+flutter:\s' pubspec.yaml | head -1 | awk '{print $2}')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: 装上小组件扩展
+        run: |
+          gem install --no-document xcodeproj
+          ruby tool/ios/add_widget_target.rb
+
+      - name: 依赖
+        run: flutter pub get
+
+      - name: 编译未签名 IPA（带 .appex）
+        run: flutter build ios --release --no-codesign
+
+      - name: 打包 Payload
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/ios/iphoneos/Runner.app dist/Payload/
+          ls dist/Payload/Runner.app/PlugIns
+          cd dist && zip -qry LanCloud-Uyou-widget-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanCloud-Uyou-ipa-widget-${{ matrix.os }}
+          path: dist/LanCloud-Uyou-widget-unsigned.ipa
+          retention-days: 30
