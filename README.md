@@ -61,11 +61,15 @@
 到 [Releases](https://github.com/LoveI-Livo/LanCloud-Uyou/releases) 下载：
 
 - **Android**：`LanCloud-Uyou-*-android.apk`，通用包（arm64-v8a + armeabi-v7a），直接安装
-- **iOS**：`LanCloud-Uyou-*-unsigned.ipa`，未签名，需要自己用 AltStore / Sideloadly / TrollStore 等工具签名安装
+- **iOS**：`LanCloud-Uyou-v26.1.0-rc.6-ios-unsigned.ipa`（11 MB，arm64，最低 iOS 15.0）
+  - **ESign / 爱思助手 / 轻松签**：导入 IPA，用自己的证书签完安装（免费 Apple ID 证书 7 天）
+  - **AltStore / Sideloadly**：电脑端用 Apple ID 重签后装到手机
+  - **TrollStore**（iOS 14.0–16.6.1 / 17.0）：未签名 IPA 可以直接装，永久不掉签
+  - 开机首次启动若提示「未受信任的开发者」，到 设置 → 通用 → VPN与设备管理 里信任一下
 
 > 包名沿用上游 `com.lancloud.lancloud`。如果装过原版 LanCloud，签名不同会冲突，先卸载再装。
 
-> iOS 的桌面小组件和实时活动依赖 App Group（`group.com.lancloud.lancloud`）。用**免费 Apple ID** 签名时系统会剥掉这个权限，小组件会停在占位文案；付费开发者账号签名才能正常共享数据。
+> iOS 的桌面小组件和实时活动依赖 App Group（`group.com.lancloud.lancloud`）。用**免费 Apple ID** 签名时系统会剥掉这个权限，小组件会停在占位文案；付费开发者账号签名才能正常共享数据。Release 里那个 IPA 没装扩展（装的步骤见下文），App 本体、登录、网盘、上传下载都正常。
 
 ## 构建
 
@@ -82,6 +86,10 @@ flutter build apk --release --dart-define=LANCLOUD_NORMAL=true
 
 # iOS 未签名
 flutter build ios --release --no-codesign
+
+# iOS 带桌面小组件时，先装扩展再编译
+ruby tool/ios/add_widget_target.rb
+flutter build ios --release --no-codesign
 ```
 
 仓库自带两个工作流：
@@ -89,7 +97,10 @@ flutter build ios --release --no-codesign
 | 工作流 | 触发 | 产物 |
 | --- | --- | --- |
 | `.github/workflows/build-uyou.yml` | push 到 `main` / 打 tag / 手动 | Android APK |
-| `.github/workflows/build-ios.yml` | 仅手动 | iOS 未签名 IPA |
+| `.github/workflows/build-ios.yml` | 手动 / 改 `ios/**` | iOS 未签名 IPA + Swift 静态校验 |
+| `.github/workflows/build-ios-widget.yml` | 手动 | 带小组件扩展的 iOS IPA |
+
+> macOS 托管机常年缺货，两个 iOS 工作流都会同时投 `macos-15-intel` / `macos-15` / `macos-14`，谁先抢到谁出包，其余镜像的任务会被 GitHub 取消，属正常现象。
 
 产物在对应 Actions 运行的 artifact 里。
 

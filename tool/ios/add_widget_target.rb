@@ -30,26 +30,27 @@ main = project.targets.find { |t| t.name == 'Runner' }
 abort '找不到 Runner target' unless main
 
 # ---------- 文件引用 ----------
-def file_ref(group, project_path, relative)
-  group.files.find { |f| f.path == relative } || group.new_file(relative)
+# 注意：new_file 的路径要相对它所在的 group，否则会被拼成 Runner/Runner/x.swift。
+def file_ref(group, name)
+  group.files.find { |f| f.path == name } || group.new_file(name)
 end
 
 shared_group = project.main_group.find_subpath('Shared', true)
-shared_group.set_source_tree('<group>')
-attrs_ref = file_ref(shared_group, PROJECT_PATH, 'Shared/UyouActivityAttributes.swift')
+shared_group.path = 'Shared' if shared_group.path.nil? || shared_group.path.empty?
+attrs_ref = file_ref(shared_group, 'UyouActivityAttributes.swift')
 
 widget_group = project.main_group.find_subpath('LanCloudWidget', true)
-widget_group.set_source_tree('<group>')
+widget_group.path = 'LanCloudWidget' if widget_group.path.nil? || widget_group.path.empty?
 widget_refs = %w[LanCloudWidgetBundle.swift UyouHomeWidget.swift UyouLiveActivity.swift].map do |name|
-  file_ref(widget_group, PROJECT_PATH, "LanCloudWidget/#{name}")
+  file_ref(widget_group, name)
 end
 # Info.plist / entitlements 只需要在磁盘上存在，这里登记一下方便在 Xcode 里看到。
-file_ref(widget_group, PROJECT_PATH, 'LanCloudWidget/Info.plist')
-file_ref(widget_group, PROJECT_PATH, 'LanCloudWidget/LanCloudWidget.entitlements')
+file_ref(widget_group, 'Info.plist')
+file_ref(widget_group, 'LanCloudWidget.entitlements')
 
 runner_group = project.main_group.find_subpath('Runner', false)
-bridge_ref = file_ref(runner_group, PROJECT_PATH, 'Runner/UyouBridge.swift')
-file_ref(runner_group, PROJECT_PATH, 'Runner/Runner.entitlements')
+bridge_ref = file_ref(runner_group, 'UyouBridge.swift')
+file_ref(runner_group, 'Runner.entitlements')
 
 # ---------- Widget target ----------
 widget = project.targets.find { |t| t.name == 'LanCloudWidget' }
