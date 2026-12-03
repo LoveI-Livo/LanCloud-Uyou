@@ -105,12 +105,21 @@ Release 页有构建好的 APK：`v26.1.0-rc.6-uyou`（arm64 + armeabi-v7a 通�
 每次推 `main`，`.github/workflows/build-uyou.yml` 都会用 Flutter 3.47.9 重新出包，
 产物在 Actions 的 artifact 里。
 
+### 6. 桌面小组件（Android）
+
+- `android/.../UyouWidget.kt`：`AppWidgetProvider` + `UyouWidgetStore`，把容量 / 进度落在
+  SharedPreferences 里，组件被系统回收再拉起也能立刻显示上一次的数据，不发网络请求。
+- `lancloud/uyou_widget` 通道：Dart 侧（`lib/core/uyou_widget_bridge.dart`）在首页拉完账号
+  信息、传输状态变化时推送；进度只按整数百分比去重，不会每秒跨线程轰炸。
+- 组件布局 `res/layout/uyou_widget.xml`：深色玻璃底 + 圆角 + 容量大字 + 进度条 + 当前任务
+  标题 / 状态，点一下直接打开 App。退出登录会清空组件内容。
+
 ## 还没做的
 
-- **桌面小组件（AppWidget / WidgetKit）**：需要在 `android/` 和 `ios/` 里各写一套原生
-  Widget，再把容量 / 传输进度通过 MethodChannel 推过去，属于原生模块，这一版没动。
-- **系统级实时活动**：iOS 的 Live Activity 需要单独的 Widget Extension target；
-  Android 侧目前是前台服务通知里带进度，首页的实时活动胶囊是 App 内的实现。
+- **iOS 小组件 / Live Activity**：需要 Xcode 的 Widget Extension target 和 App Group，
+  这一版没动（私有仓库没有 macOS 构建额度，改了也没法验证，不想塞个跑不起来的东西进去）。
+- Android 侧的系统实时活动仍是前台服务通知里带进度，首页胶囊和桌面小组件都是 App 内 /
+  原生小组件实现。
 
 ## 说明
 
