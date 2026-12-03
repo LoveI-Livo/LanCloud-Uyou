@@ -106,6 +106,16 @@ unless copy_phase.files.any? { |f| f.file_ref == widget.product_reference }
 end
 main.add_dependency(widget) unless main.dependencies.any? { |d| d.target == widget }
 
+# 顺序很关键：Embed 阶段必须排在 Flutter 的 "Thin Binary" 之前，
+# 否则 Xcode 会报 “Cycle inside Runner; building could produce unreliable results”。
+thin = main.build_phases.find { |p| p.respond_to?(:name) && p.name == 'Thin Binary' }
+if thin
+  phases = main.build_phases
+  phases.delete(copy_phase)
+  index = phases.index(thin) || phases.length
+  phases.insert(index, copy_phase)
+end
+
 project.save
 puts "· 完成：#{project.targets.map(&:name).join(' / ')}"
 puts "· App Group 记得在 Xcode 的 Signing & Capabilities 里换成你自己的（当前写的是 #{APP_GROUP}）"
