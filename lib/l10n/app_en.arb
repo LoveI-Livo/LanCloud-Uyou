@@ -1,0 +1,1249 @@
+{
+  "@@locale": "en",
+  "copiedToClipboard": "Copied to clipboard",
+  "resolvingDownload": "Resolving download link…",
+  "addedToQueue": "Added to the download queue",
+  "shareNeedsPassword": "This share requires a password",
+  "wrongPassword": "Incorrect password",
+  "lanzouInvalidResponse": "Invalid response from the server",
+  "lanzouCreateFolderFailed": "Failed to create folder",
+  "lanzouDeleteFailed": "Delete failed",
+  "lanzouMoveFileFailed": "Failed to move file",
+  "lanzouMoveToCurrentFolder": "Cannot move to the current folder",
+  "lanzouMoveFolderWithSubfoldersUnsupported": "Moving folders that contain subfolders is not supported yet",
+  "lanzouReadFolderInfoFailed": "Unable to read folder information",
+  "lanzouSameTargetFolder": "The source and destination are the same",
+  "lanzouUpdateDescriptionFailed": "Failed to update the description",
+  "lanzouFileNameRequired": "File name cannot be empty",
+  "lanzouRenameRequiresMembership": "Rename failed: This feature requires a membership",
+  "lanzouUpdateFilePasswordFailed": "Failed to update the access password",
+  "lanzouFolderNameRequired": "Folder name cannot be empty",
+  "lanzouUpdateFolderInfoFailed": "Failed to save folder information",
+  "lanzouUpdateFolderPasswordFailed": "Failed to update the folder access password",
+  "lanzouUploadContentMissing": "No file content to upload",
+  "lanzouUploadFailed": "Upload failed: {detail}",
+  "lanzouUnknownError": "Unknown error",
+  "lanzouFileShareInfoFailed": "Unable to get share information for this file",
+  "lanzouFolderShareInfoFailed": "Failed to get folder share information",
+  "lanzouResolveShareFailed": "Failed to resolve share: {detail}",
+  "lanzouFileShareUnavailable": "The file does not exist or sharing has ended",
+  "lanzouPasswordParameterParseFailed": "Failed to parse the password parameters",
+  "lanzouDownloadParameterParseFailed": "Failed to parse the download parameters",
+  "lanzouDownloadUrlFailed": "Failed to get the download link: {detail}",
+  "lanzouDirectLinkMissing": "Direct download link not found",
+  "lanzouFolderShareUnavailable": "The folder does not exist or sharing has ended",
+  "lanzouSharePageParseFailed": "Failed to parse the share page",
+  "lanzouShareFileListFailed": "Failed to load the shared file list",
+  "resolveFailed": "Failed to resolve: {error}",
+  "tabHome": "Home",
+  "tabDrive": "Drive",
+  "tabTransfers": "Transfers",
+  "tabProfile": "Profile",
+  "exitTitle": "Transfers still running",
+  "exitMessage": "There are {count} transfers in progress. Exiting will cancel them. Exit anyway?",
+  "keepTransferring": "Keep running",
+  "exitAndCancel": "Exit and cancel",
+  "download": "Download",
+  "copyLink": "Copy link",
+  "linkWithPassword": "{url} Password: {pwd}",
+  "notLoggedIn": "Not logged in",
+  "accountUid": "{uid}",
+  "accountTitle": "Account",
+  "openShareLink": "Open share link",
+  "transferringCount": "Transferring {count}",
+  "transferCenter": "Transfers",
+  "quickAccess": "Quick access",
+  "quickAccessHint": "Pin frequently used drive folders here",
+  "recent": "Recent",
+  "noRecent": "No recent items yet",
+  "sharedContent": "Shared content",
+  "myDrive": "My drive",
+  "myFavorites": "Favorites",
+  "favoritesHint": "No favorites yet",
+  "favoriteFolders": "Folders",
+  "favoriteFiles": "Files",
+  "favoriteDeleteConfirmTitle": "Delete favorites",
+  "favoriteDeleteConfirmMessage": "Remove {count} selected favorites?",
+  "@favoriteDeleteConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unfavorite": "Remove favorite",
+  "addAccount": "Add account",
+  "lanCloudSubtitle": "Third-party LanZou Cloud client",
+  "howToGetCookie": "How to get your cookie",
+  "cookieSteps": "1. Open and log in to the LanZou Cloud website in a browser\n2. Press F12 to open DevTools and go to the Network panel\n3. Click any request and find the Cookie in Request Headers\n4. Copy the entire value (it must include ylogin and phpdisk_info)",
+  "webLoginRecommended": "Web login (recommended)",
+  "orPasteCookie": "Or paste your cookie manually",
+  "lanzouCookie": "LanZou Cloud cookie",
+  "cookieHint": "ylogin=1234567; phpdisk_info=xxxxxx...",
+  "verifying": "Verifying…",
+  "saveAndLogin": "Save and log in",
+  "cookiePrivacy": "The cookie is stored only on this device (encrypted system storage) and is never uploaded to any third-party server.",
+  "pleasePasteCookie": "Paste your cookie first",
+  "cookieMissingYlogin": "No ylogin field found. Make sure you copied the complete cookie.",
+  "cookieInvalid": "The cookie is invalid or expired. Please get a new one.",
+  "webLogin": "Web login",
+  "checking": "Checking…",
+  "finishLogin": "Finish login",
+  "webLoginGuide": "Log in with your LanZou Cloud account and complete the slider check if prompted. The account is saved automatically once you reach the drive page.",
+  "noLoginDetected": "No login detected yet. Complete login in the page above first.",
+  "my": "Profile",
+  "uidLabel": "UID: {uid}",
+  "switchAccountShort": "Switch",
+  "switchAccount": "Switch account",
+  "switchAccountUploadsTitle": "Switch accounts and interrupt uploads",
+  "switchAccountUploadsMessage": "There are {count} active upload tasks. Switching accounts will interrupt them. You can retry them after switching back. Continue?",
+  "removeCurrentAccount": "Remove current account",
+  "accountManagement": "Account management",
+  "appSection": "App",
+  "settings": "Settings",
+  "settingsSubtitle": "Appearance, behavior, connections and advanced overrides",
+  "webManagement": "Web version",
+  "webManagementSubtitle": "Official features like changing your password or avatar",
+  "userCenter": "Personal center",
+  "recycleBin": "Recycle bin",
+  "removeAccountTitle": "Remove account",
+  "removeAccountMessage": "This removes account {uid} and its login info from this device. Files in the cloud are unaffected.",
+  "clearUsageData": "Clear usage data",
+  "clearUsageDataSubtitle": "Removes data related to this account, such as quick access and recent items",
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "clear": "Clear",
+  "transfers": "Transfers",
+  "clearFinished": "Clear completed",
+  "clearFinishedConfirmTitle": "Clear completed records",
+  "clearFinishedConfirmMessage": "This will clear completed transfer records. Continue?",
+  "cancelAll": "Cancel all",
+  "pauseAll": "Pause all",
+  "resumeAll": "Resume all",
+  "clearAll": "Clear",
+  "cancelInProgressTransfers": "Cancel in-progress transfers",
+  "cancelAllUploadsConfirmMessage": "Cancel and remove all {count} in-progress uploads?",
+  "@cancelAllUploadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelAllDownloadsConfirmMessage": "Cancel and remove all {count} in-progress downloads?",
+  "@cancelAllDownloadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearFinishedTransfers": "Clear completed transfers",
+  "clearFinishedUploadsConfirmMessage": "Clear all {count} completed upload records?",
+  "@clearFinishedUploadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearFinishedDownloadsConfirmMessage": "Clear all {count} completed download records?",
+  "@clearFinishedDownloadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSkippedUploads": "Clear skipped upload records",
+  "clearSkippedUploadsConfirmMessage": "Clear all {count} skipped upload records?",
+  "@clearSkippedUploadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearPendingUploads": "Clear pending uploads",
+  "clearPendingUploadsConfirmMessage": "Clear all {count} upload records waiting to start?",
+  "@clearPendingUploadsConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearFailedTransfers": "Clear failed transfers",
+  "clearFailedConfirmMessage": "Clear all {count} failed transfer records?",
+  "@clearFailedConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resumeAllPartialFailed": "{count} downloads could not be resumed. Please try again later.",
+  "@resumeAllPartialFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upload": "Upload",
+  "noUploads": "No upload tasks",
+  "noDownloads": "No download tasks",
+  "inProgress": "In progress",
+  "pendingUploads": "Waiting to start",
+  "skippedUploads": "Skipped",
+  "finished": "Completed",
+  "failed": "Failed",
+  "queued": "Queued",
+  "uploading": "Uploading",
+  "downloading": "Downloading",
+  "resumingDownload": "Resuming",
+  "paused": "Paused",
+  "saving": "Saving",
+  "pauseDownload": "Pause download",
+  "resumeDownload": "Resume download",
+  "completed": "Completed",
+  "failedWithError": "Failed: {error}",
+  "uploadFailedWithError": "Upload failed: {error}",
+  "downloadFailedWithError": "Download failed: {error}",
+  "unknownError": "Unknown error",
+  "canceled": "Canceled",
+  "unknownSize": "Unknown size",
+  "unknownValue": "Unknown",
+  "retry": "Retry",
+  "cancelTask": "Cancel task",
+  "cancelDownload": "Cancel download",
+  "cancelUpload": "Cancel upload",
+  "rename": "Rename",
+  "changeUploadFolder": "Change upload folder",
+  "targetFolder": "target folder",
+  "uploadToFolder": "Uploading to {folder} · {size}",
+  "updatedUploadFolders": "Updated the destination of {count} upload tasks",
+  "uploadInterruptedByAccountSwitch": "Upload interrupted because the account was switched",
+  "modify": "Modify",
+  "preview": "Preview",
+  "batchRename": "Batch rename",
+  "renamePreview": "Rename preview",
+  "findContent": "Find",
+  "replaceWith": "Replace with",
+  "useRegularExpression": "Regular expression",
+  "matchCase": "Match case",
+  "searchContentRequired": "Enter text to find",
+  "invalidRegularExpression": "Invalid regular expression",
+  "renameNoMatches": "No file names will change",
+  "renameEmptyName": "The new file name cannot be empty",
+  "renamedUploads": "Renamed {count} upload tasks",
+  "@renamedUploads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renamedItems": "Renamed {count} items",
+  "@renamedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renamedItemsPartial": "Renamed {renamed} items; {failed} failed",
+  "@renamedItemsPartial": {
+    "placeholders": {
+      "renamed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "openFileFailed": "No app can open this file",
+  "openFileMissing": "The file no longer exists or has been moved",
+  "openFilePermissionDenied": "File access is no longer permitted. Choosing a download directory only affects future tasks; please download this file again.",
+  "openFileSystemError": "The system could not open this file. Please try again later.",
+  "redownload": "Download again",
+  "waitingToDownload": "Waiting",
+  "downloadFailed": "Download failed",
+  "batchRetry": "Retry all",
+  "taskInterrupted": "The app exited and interrupted this task",
+  "retryUnavailable": "The app has restarted; please start the download again",
+  "retryUploadUnavailable": "This upload can't continue after an app restart; please upload again",
+  "retryUploadFileGone": "The source file is gone; please pick the file again",
+  "retryUploadPermissionExpired": "File access permission has expired. Please choose the file again.",
+  "uploadNeedLogin": "Please sign in before uploading",
+  "retryResolving": "Re-resolving the download link…",
+  "retryResolveFailed": "Failed to re-resolve the download link: {error}",
+  "networkError": "Network error",
+  "networkErrorHttp": "Network error (HTTP {status})",
+  "downloadBlocked": "Download was blocked; please try again later",
+  "open": "Open",
+  "view": "View",
+  "pleasePasteShareLink": "Paste a LanZou Cloud share link first",
+  "shareLinkFormatError": "Invalid share link",
+  "addedToFavorites": "Added to favorites",
+  "openShare": "Open share",
+  "shareLink": "Share link",
+  "shareLinkHint": "https://www.lanzou.com/xxxxx",
+  "passwordOptional": "Password (if any)",
+  "folderNeedsPassword": "This folder needs a password",
+  "fileNeedsPassword": "This file needs a password",
+  "passwordFieldLabel": "Password",
+  "passwordRequired": "Enter the password",
+  "resolving": "Resolving…",
+  "resolve": "Resolve",
+  "sizeLabel": "Size: {size}",
+  "favorite": "Favorite",
+  "shareEmpty": "This share contains no files",
+  "language": "Language",
+  "followSystem": "Follow system",
+  "system": "System",
+  "chinese": "简体中文",
+  "english": "English",
+  "themeMode": "Theme mode",
+  "light": "Light",
+  "dark": "Dark",
+  "themeModeKeywords": "theme night dark light",
+  "oled": "Pure black theme",
+  "oledSubtitle": "Pure black background in dark mode to save battery",
+  "oledKeywords": "black battery oled",
+  "themeColor": "Theme color",
+  "themeSeedDynamicHint": "Has no effect while dynamic color is on",
+  "themeColorKeywords": "accent color theme",
+  "classicBlue": "Default blue",
+  "teal": "Teal",
+  "violet": "Violet",
+  "vermilion": "Vermilion",
+  "olive": "Olive green",
+  "custom": "Custom",
+  "colorMd3Purple": "Classic purple",
+  "colorRoyalBlue": "Royal blue",
+  "colorRose": "Rose",
+  "colorAmber": "Amber",
+  "hideTopBar": "Collapse top bar on scroll",
+  "hideTopBarKeywords": "top bar hide on scroll collapse",
+  "hideBottomBar": "Collapse bottom bar on scroll",
+  "hideBottomBarKeywords": "bottom bar hide on scroll collapse",
+  "floatingNav": "Floating nav bar",
+  "floatingNavSubtitle": "Rounded with a shadow, floating above content",
+  "floatingNavKeywords": "bottom bar floating md3",
+  "navBarItems": "Bottom bar items",
+  "navBarItemsHint": "Unchecked views stay hidden from the bottom bar and remain reachable from the home quick actions",
+  "navBarItemsKeywords": "bottom bar items transfers favorites customize",
+  "swipeTabs": "Swipe to switch views",
+  "swipeTabsSubtitle": "Swipe left or right to switch home views",
+  "swipeTabsKeywords": "swipe gesture tab",
+  "transitionAnimations": "Directory transition animation",
+  "transitionAnimationsSubtitle": "Fade-in animation when switching folders",
+  "transitionAnimationsKeywords": "animation transition fade folder list",
+  "downloadDir": "Download folder",
+  "defaultDownloadDir": "Default ({path})",
+  "@defaultDownloadDir": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadDirKeywords": "download folder save location",
+  "launchPage": "Default start page",
+  "launchPageKeywords": "start home drive",
+  "homeFolderOpen": "Open home folders in",
+  "homeFolderOpenKeywords": "home folder open mode page drive",
+  "openInNewPage": "New page",
+  "openInDriveTab": "Drive tab",
+  "cacheFolders": "Cache folder data",
+  "cacheFoldersSubtitle": "Don't reload when going back a level",
+  "cacheFoldersKeywords": "cache folder",
+  "loadAllPages": "Auto-load all folder contents",
+  "loadAllPagesSubtitle": "When off, load page by page and fetch the next page at the bottom",
+  "loadAllPagesKeywords": "pagination load folder",
+  "requestInterval": "Request interval",
+  "requestIntervalSubtitle": "{ms} ms",
+  "requestIntervalHint": "Too small an interval may trigger server rate limiting",
+  "requestIntervalKeywords": "interval rate limit throttling request",
+  "maxUploads": "Concurrent uploads",
+  "uploadKeywords": "upload concurrent",
+  "autoStartUploads": "Start uploads automatically",
+  "autoStartUploadsSubtitle": "When off, start uploads manually from the transfer list and edit the queue first",
+  "autoStartUploadsKeywords": "upload auto start pending manual queue",
+  "skipOversizeUploads": "Skip files over the size limit",
+  "skipOversizeUploadsSubtitle": "Do not start files larger than your account's per-file limit",
+  "skipOversizeUploadsKeywords": "upload skip oversized size limit",
+  "skipUnsupportedUploads": "Skip unsupported files",
+  "skipUnsupportedUploadsSubtitle": "Do not start file types outside LanZou's allowed list",
+  "skipUnsupportedUploadsKeywords": "upload skip file type extension supported",
+  "maxDownloads": "Concurrent downloads",
+  "downloadKeywords": "download concurrent",
+  "singleFileDownloadConnections": "Max download threads",
+  "singleFileDownloadConnectionsKeywords": "multi-thread segmented single-file connection parallel download speed",
+  "singleFileDownloadConnectionsSubtitle": "More threads increase rate-limit and data-usage risks",
+  "apiHost": "Drive API domain",
+  "apiHostKeywords": "domain api connection error pc up",
+  "uploadPath": "Upload endpoint path",
+  "uploadPathKeywords": "upload endpoint path domain up html5up fileup",
+  "userAgent": "Custom User-Agent",
+  "defaultUserAgent": "Default (desktop browser emulation)",
+  "userAgentKeywords": "ua user-agent browser",
+  "advanced": "Advanced overrides",
+  "advancedSubtitle": "API/upload endpoint paths and custom UA",
+  "advancedHint": "Normally you shouldn't change these options; doing so may break related features",
+  "clearData": "Clear data",
+  "clearDataKeywords": "clear data quick access recent logs registry",
+  "clearDataGroupAccount": "This account",
+  "clearDataGroupOthers": "Other data",
+  "clearDataOtherAccounts": "Other accounts' data",
+  "clearDataOtherAccountsSubtitle": "Data related to other accounts, such as quick access and recent items",
+  "clearDataLogs": "App logs",
+  "clearDataRegistry": "Registry entry",
+  "clearDataRegistrySubtitle": "Registry entry created to show the app icon in system notifications",
+  "clearCache": "Clear cache",
+  "clearCacheSubtitle": "Remove temporary files and image cache; account data and downloaded files are kept",
+  "clearCacheKeywords": "cache clear storage temporary",
+  "clearCacheBody": "Currently using {size}. Temporary files, the image cache and folder listings will be removed; account data, settings and downloaded files are kept.",
+  "@clearCacheBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clearCacheBodyUnknown": "Temporary files, the image cache and folder listings will be removed; account data, settings and downloaded files are kept.",
+  "clean": "Clean",
+  "cacheCleared": "Freed {size}",
+  "@cacheCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "aboutSubtitle": "LanCloud · Third-party LanZou Cloud client",
+  "aboutKeywords": "version about open source license",
+  "aboutText": "A personal third-party LanZou Cloud client based on unofficial APIs. Please don't redistribute it or use it commercially.",
+  "searchSettings": "Search settings",
+  "closeSearch": "Close search",
+  "searchPlaceholder": "Search settings, e.g. domain, collapse, download, concurrency",
+  "noMatch": "No matching settings",
+  "searchOtherSettings": "Other settings",
+  "cleared": "Cleared",
+  "clearDataNothingSelected": "Nothing selected to clear",
+  "restoredDefaultDir": "Restored the default folder",
+  "restoreDefault": "Restore default",
+  "change": "Change",
+  "downloadDirSet": "Download folder set to {dir}",
+  "pickDirFailed": "Failed to pick a folder: {error}",
+  "privateDownloadDir": "Private folder ({path})",
+  "publicDownloadDir": "Public folder ({path})",
+  "customDownloadDir": "Non-public folder ({path})",
+  "downloadDirHint": "On Android 10 and newer, downloads are saved to the public Download/LanCloud folder by default without storage permission or folder authorization. Android 9 and older still use the app's private folder due to system restrictions.",
+  "safDirPermissionLost": "Access to the download folder expired; please pick it again in Settings",
+  "safExportFailed": "Failed to write into the download folder: {error}",
+  "noInterval": "No delay",
+  "save": "Save",
+  "reset": "Reset",
+  "userAgentHint": "Leave empty to use the default value",
+  "categoryAppearance": "Appearance",
+  "categoryBehavior": "Behavior",
+  "categoryConnection": "Connection",
+  "categoryAdvanced": "Advanced overrides",
+  "categoryData": "Data",
+  "categoryAppearanceLayout": "Appearance & layout",
+  "categoryBehaviorPermissions": "Behavior & permissions",
+  "categoryNotificationsReminders": "Notifications & reminders",
+  "categoryTransferConnection": "Transfers & connection",
+  "categoryPrivacyData": "Privacy & data",
+  "sectionLayout": "Layout",
+  "sectionReminder": "Reminders",
+  "sectionDownload": "Downloads",
+  "sectionUpload": "Uploads",
+  "exitSelection": "Exit selection",
+  "selectedCount": "{count} selected",
+  "selectAll": "Select all",
+  "select": "Select",
+  "invertSelection": "Invert selection",
+  "newFolder": "New folder",
+  "uploadFile": "Upload files",
+  "uploadFileSubtitle": "Pick files from this device or other apps",
+  "uploadPhotos": "Upload photos",
+  "uploadPhotosSubtitle": "Pick photos from the library; converted to JPG",
+  "uploadVideos": "Upload videos",
+  "uploadVideosSubtitle": "Pick videos from the library; converted to MP4",
+  "mediaPickFailed": "Could not read the selected media, try another one",
+  "uploadRenamed": "{count} of them used a supported extension; drop the extra extension after downloading",
+  "@uploadRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadSkipped": "Added {added} upload tasks; {skipped} were skipped",
+  "uploadAdded": "Added {count} upload tasks",
+  "uploadSkippedReasonOversize": "File exceeds the {limit} limit",
+  "uploadSkippedReasonUnsupported": "This type of file cannot be uploaded",
+  "uploadAnyway": "Upload anyway",
+  "nameLabel": "Name",
+  "nameLabelMember": "Name (membership required to rename)",
+  "fileRenameMembershipHint": "A membership is required to rename files",
+  "pleaseEnterName": "Enter a name",
+  "descOptional": "Description (optional)",
+  "create": "Create",
+  "folderNameRequired": "Folder name cannot be empty",
+  "nameRequired": "Name cannot be empty",
+  "deleteConfirmTitle": "Confirm deletion",
+  "deleteConfirmMessage": "Move {count} selected items to the recycle bin?",
+  "deleteConfirmSingle": "Move \"{name}\" to the recycle bin?",
+  "deleteRecord": "Remove this record",
+  "delete": "Delete",
+  "folderInfo": "Edit info",
+  "folderInfoSubtitle": "Change name and description",
+  "accessPassword": "Access password",
+  "accessPasswordSubtitle": "Set or disable the access password",
+  "folderPassword": "Folder password",
+  "filePassword": "File password",
+  "enablePassword": "Enable access password",
+  "folderInfoSaved": "Folder info updated",
+  "itemInfoSaved": "Info updated",
+  "passwordCleared": "Access password disabled",
+  "passwordClearedCount": "Disabled access password for {count} items",
+  "@passwordClearedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDeleteConfirmTitle": "Delete transfer records",
+  "transferDeleteConfirmMessage": "Remove {count} selected records (running ones will be canceled)?",
+  "@transferDeleteConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchDownload": "Batch download",
+  "resolvingBatch": "Resolving and adding to the download queue ({count} total)",
+  "addedDownloads": "Added {count} download tasks",
+  "addedDownloadsPartial": "Added {ok} download tasks; {failed} failed to resolve",
+  "addedDownloadsSkipped": "Added {ok} download tasks; skipped {skipped} files already in the transfer list",
+  "addedDownloadsPartialSkipped": "Added {ok} download tasks; skipped {skipped} files already in the transfer list; {failed} failed to resolve",
+  "downloadStarted": "Download started",
+  "downloadSkippedInTransfers": "File is already in the transfer list",
+  "retriedDownloads": "Re-queued {count} download tasks",
+  "retriedDownloadsPartial": "Re-queued {ok} download tasks; {failed} failed",
+  "noLinksToCopy": "No share links to copy",
+  "passwordLabel": "Password: {pwd}",
+  "favoritedCount": "Favorited {count} items",
+  "move": "Move",
+  "moveSubtitle": "Move selected files/folders to another folder",
+  "editDesc": "Edit description",
+  "editDescBatchSubtitle": "Set the description for selected files/folders",
+  "setPassword": "Set access password",
+  "setPasswordSubtitle": "Set access passwords for selected items; free accounts can only set, not remove",
+  "movedTo": "Moved {count} items to “{name}”",
+  "movedPartial": "Moved {ok} items; {failed} failed",
+  "newDescHint": "Enter a new description",
+  "confirm": "OK",
+  "descUpdatedCount": "Updated the description of {count} items",
+  "descUpdatedPartial": "Updated {ok}; {failed} failed",
+  "pwdHint": "2–6 character password",
+  "pwdHint12": "2–12 character password",
+  "disablePasswordHint": "Disabling the access password requires membership",
+  "pwdTooShort": "Password must be at least 2 characters",
+  "passwordSetCount": "Set passwords for {count} items",
+  "passwordSetPartial": "Set {ok}; {failed} failed",
+  "close": "Close",
+  "downloadsCount": "{count} downloads",
+  "propertyType": "Type",
+  "propertySize": "Size",
+  "propertyTime": "Time",
+  "propertySharer": "Sharer",
+  "propertyDownloadCount": "Downloads",
+  "propertyFileCount": "Files",
+  "propertyFileType": "{extension} file",
+  "@propertyFileType": {
+    "placeholders": {
+      "extension": {
+        "type": "String"
+      }
+    }
+  },
+  "propertyPasswordEnabled": "Enabled",
+  "propertyPasswordDisabled": "Not enabled",
+  "hasPassword": "Has password",
+  "openLink": "Open link",
+  "showQr": "Show QR code",
+  "copyShareLink": "Copy share link",
+  "copyDirectLink": "Copy direct link",
+  "shareLinkQr": "Share link QR code",
+  "directLinkQr": "Direct link QR code",
+  "addFavorite": "Add to favorites",
+  "newFavorite": "New favorite",
+  "moreActions": "More actions",
+  "freeAccountPasswordNote": "Free accounts can only set a password, not remove it",
+  "descUpdated": "Description updated",
+  "passwordSet": "Password set",
+  "favorited": "Favorited",
+  "unfavorited": "Removed from favorites",
+  "loading": "Loading…",
+  "cleaning": "Cleaning…",
+  "deleteRecordAndFile": "Delete record and file",
+  "shareInfoUnavailable": "Couldn't get share info",
+  "share": "Share",
+  "openContainingFolder": "Open containing folder",
+  "more": "More",
+  "add": "Add",
+  "searchCurrentFolder": "Search this folder",
+  "searchFavorites": "Search favorites",
+  "search": "Search",
+  "menu": "Menu",
+  "layout": "Layout",
+  "grid": "Grid",
+  "list": "List",
+  "sort": "Sort",
+  "sortName": "Name",
+  "sortSize": "Size",
+  "sortTime": "Time",
+  "folderProperties": "Folder details",
+  "properties": "Properties",
+  "sortByName": "Sort by name",
+  "sortBySize": "Sort by size",
+  "sortByTime": "Sort by time",
+  "toggleLayout": "Toggle layout style",
+  "multiSelect": "Select",
+  "refresh": "Refresh",
+  "root": "Root",
+  "loadFailed": "Failed to load: {error}",
+  "noMatchContent": "Nothing matches “{query}”",
+  "emptyFolder": "This folder is empty",
+  "reachedEnd": "All loaded",
+  "searchIncomplete": "Not all content is loaded; results may be incomplete",
+  "filterResult": "Filtered results",
+  "folderActions": "Folder actions",
+  "fileActions": "File actions",
+  "downloaded": "Added to downloads",
+  "folder": "Folder",
+  "fileCount": "{count} files",
+  "openFolder": "Open folder",
+  "chooseTargetFolder": "Choose destination folder",
+  "parentFolder": "Up one level",
+  "moveHere": "Move here",
+  "noSubfolders": "No subfolders in this folder",
+  "notifications": "Notifications",
+  "notifProgress": "Transfer progress",
+  "notifProgressSubtitle": "Show progress in the notification shade while transferring",
+  "notifProgressKeywords": "notification progress transfer",
+  "notifDone": "Transfer completion notifications",
+  "notifDoneSubtitle": "Notify when a download finishes or a transfer fails",
+  "notifDoneKeywords": "notification complete transfer alert",
+  "notifPermission": "Notification permission",
+  "notifPermissionKeywords": "notification permission allow",
+  "notifPermissionChecking": "Checking…",
+  "notifPermissionGranted": "Granted",
+  "notifPermissionDenied": "Not granted",
+  "notifPermissionDeniedHint": "Notifications are disabled. Enable them in system settings.",
+  "managePermissions": "Manage permissions",
+  "managePermissionsSubtitle": "Notifications, app installs, battery optimization",
+  "managePermissionsKeywords": "permission manage notifications install battery",
+  "notifProgressTitle": "Transferring",
+  "notifProgressBody": "{count} tasks in progress",
+  "@notifProgressBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifUploadDone": "Upload complete",
+  "notifDownloadDone": "Download complete",
+  "notifFailed": "Transfer failed",
+  "notifChannelProgress": "Transfer progress",
+  "notifChannelProgressDesc": "Progress of downloads and uploads in progress",
+  "notifChannelDone": "Transfers finished",
+  "notifChannelDoneDesc": "Alerts when downloads and uploads finish or fail",
+  "files": "Files",
+  "shareMessage": "Message from the sharer",
+  "favoritedPartial": "{ok} favorited, {failed} failed",
+  "@favoritedPartial": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "file": "File",
+  "sharerLabel": "Shared by {name}",
+  "@sharerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editInfo": "Edit info",
+  "favoriteTitle": "Custom title",
+  "favoriteTitleHint": "Leave empty to use the default name",
+  "shareInvalid": "This share is no longer available (canceled or deleted)",
+  "fileInvalid": "This file is no longer available",
+  "logout": "Log out",
+  "appName": "LanCloud",
+  "appBuildDebug": "Debug",
+  "appBuildProfile": "Profile",
+  "appBuildRelease": "Release",
+  "shareReceivedFiles": "Received {count} files; starting upload",
+  "@shareReceivedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReceivedFilesSkipped": "Received {added} files; {skipped} were skipped",
+  "@shareReceivedFilesSkipped": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "shareTargetUnsupported": "Unrecognized shared content",
+  "uploadHere": "Upload here",
+  "uploadFromApp": "Upload from apps",
+  "uploadTasksAdded": "Added {count} upload tasks",
+  "@uploadTasksAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "install": "Install",
+  "addToQuickAccess": "Add to quick access",
+  "removeFromQuickAccess": "Remove from quick access",
+  "moveToTop": "Move to top",
+  "expand": "Expand",
+  "collapse": "Collapse",
+  "expandSection": "Expand {title}",
+  "@expandSection": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "collapseSection": "Collapse {title}",
+  "@collapseSection": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "enteredMultiSelect": "Multi-select mode",
+  "copy": "Copy",
+  "continueLabel": "Continue",
+  "showCookie": "Show cookie",
+  "showCookieSubtitle": "Requires biometric or screen-lock verification",
+  "cookieRiskTitle": "Show cookie?",
+  "cookieRiskMessage": "The cookie is your account credential. Anyone who has it can sign in and operate your cloud drive. Don't screenshot, forward, or paste it into untrusted devices or apps.",
+  "cookieAuthReason": "Verify your identity to continue",
+  "authVerifyTitle": "Verify identity",
+  "authVerifyHint": "Use your fingerprint or screen lock",
+  "cookieAuthFailed": "Verification failed; the cookie will not be shown",
+  "cookieAuthUnavailable": "No screen lock or biometrics is set up on this device, so identity can't be verified",
+  "cookieSheetTitle": "Account cookie",
+  "cookieExport": "Export",
+  "cookieExportFailed": "Export failed",
+  "categoryPermissions": "Permissions",
+  "categoryPrivacy": "Privacy",
+  "showCookieKeywords": "cookie show privacy credential key",
+  "exportLogs": "Export runtime logs",
+  "exportLogsSubtitle": "Kept on this device, export only when reporting a problem",
+  "exportLogsKeywords": "log export share debug feedback",
+  "exportLogsEmpty": "No logs to export yet",
+  "exportLogsFailed": "Failed to export logs",
+  "exportLogsSaved": "Saved to {path}",
+  "@exportLogsSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "scan": "Scan QR code",
+  "scanButton": "Scan QR",
+  "scanTakePhoto": "Take a photo",
+  "scanTakePhotoSubtitle": "Use the system camera (no permission needed)",
+  "scanFromGallery": "Choose from gallery",
+  "scanFromGallerySubtitle": "Pick a QR image from the gallery",
+  "scanDecoding": "Recognizing…",
+  "scanNoCameraApp": "No camera app found",
+ "scanCameraPermissionDenied": "Camera access is denied. Allow it in Settings.",
+  "scanNoQrFound": "No QR code found in the image",
+  "scanImageFailed": "Failed to read the image",
+  "scanNotLanzou": "No LanCloud share link found",
+  "dynamicColor": "Dynamic color",
+  "dynamicColorSubtitle": "Use colors from the system wallpaper (Android 12+)",
+  "followSystemColorRestartHint": "Restart the app after changing the system theme color",
+  "dynamicColorUnsupported": "Dynamic color is not supported on this system",
+  "dynamicColorKeywords": "dynamic color monet wallpaper theme",
+  "clipboardLinkPrompt": "Detect clipboard links",
+  "clipboardLinkPromptSubtitle": "Prompt to open after copying a LanCloud share link",
+  "clipboardLinkPromptKeywords": "clipboard copy link prompt",
+  "clipboardLinkFound": "LanCloud share link detected",
+  "manageDefaultLinks": "Manage default links",
+  "manageDefaultLinksSubtitle": "Open share links with this app",
+  "manageDefaultLinksKeywords": "default links open with permission",
+  "deleteFilesToo": "Also delete the downloaded files",
+  "login": "Sign in",
+  "startUsingTitle": "Get started",
+  "startUsingSubtitle": "Sign in or restore your app data from an existing backup.",
+  "agreementConsentPrefix": "I have read and agree to the ",
+  "agreementConjunction": " and ",
+  "restoreGroupTitle": "Restore",
+  "restoreExistingBackup": "Restore from an existing backup",
+  "restoreIntro": "Choose a backup source.",
+  "restoreLocalSource": "Local backup file",
+  "restoreLocalSourceSubtitle": "Choose a previously exported JSON file",
+  "restoreCloudSource": "WebDAV cloud",
+  "restoreCloudSourceSubtitle": "Connect to a server and choose a backup",
+  "restoreFileInvalid": "The backup could not be read or is not a valid UTF-8 JSON file",
+  "restorePreviewTitle": "Review backup",
+  "restoreCreatedAtLabel": "Created",
+  "restoreCreatedAt": "Created: {time}",
+  "@restoreCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreIncludedContent": "Included content",
+  "restoreIncludedContentLabel": "Included content",
+  "restoreAccountLabel": "Accounts",
+  "restoreAccountCount": "Accounts: {count}",
+  "@restoreAccountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreAccountCountValue": "{count}",
+  "@restoreAccountCountValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreUsingAccount": "Sign in as {name} after restoring",
+  "@restoreUsingAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLoginReady": "The saved sign-in state is valid and ready to restore.",
+  "restoreNoLoginCookie": "This backup has no sign-in credentials. You can sign in after restoring.",
+  "restoreLoginInvalid": "The saved sign-in state has expired. Other data can still be restored.",
+  "restoreLoginNetwork": "LanCloud could not be reached to verify sign-in. Retry or restore data only.",
+  "restoreLoginServer": "LanCloud is temporarily unavailable. Retry or restore data only.",
+  "restoreContainsCredentials": "This backup contains account credentials. Existing local sign-in state will be kept.",
+  "restoreNoCredentials": "This backup has no account credentials. Only the backed-up data will be restored.",
+  "restoreCheckAgain": "Check again",
+  "restoreAndLogin": "Restore and sign in",
+  "restoreOnlyData": "Restore data only",
+  "restoreData": "Restore data",
+  "restoreDataDone": "Data restored. Continue by signing in.",
+  "restoreConnect": "Connect and find backups",
+  "restoreChooseCopy": "Choose a backup",
+  "webdavRestoreIntro": "Enter the WebDAV server details where the backup is stored.",
+  "restoreInsecureTitle": "Insecure connection",
+  "restoreInsecureMessage": "HTTPS is recommended. Continue anyway?",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "cookieLogin": "Cookie login",
+  "permissionInstall": "Install apps",
+  "permissionInstallKeywords": "install apk unknown sources permission",
+  "permissionBattery": "Ignore battery optimization",
+  "permissionBatteryKeywords": "battery optimization background permission",
+  "permissionChecking": "Checking…",
+  "permissionInstallGranted": "Granted (for opening APKs)",
+  "permissionInstallDenied": "Not granted (for opening APKs)",
+  "permissionBatteryGranted": "Granted (for background transfers)",
+  "permissionBatteryRestricted": "Not granted (for background transfers)",
+  "permissionOpenFailed": "Unable to open system settings",
+  "openSystemSettings": "Open system settings",
+  "openSystemSettingsKeywords": "system settings app info manage",
+  "backupAndRestore": "Backup & restore",
+  "backupAndRestoreSubtitle": "Local files and WebDAV",
+  "backupKeywords": "backup restore webdav cookie export",
+  "localBackup": "Local backup",
+  "backupNow": "Back up now",
+  "backupNowSubtitle": "Export a JSON backup file",
+  "backupSaved": "Saved to {path}",
+  "@backupSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFromFile": "Restore from file",
+  "restoreFromFileSubtitle": "Pick a previously exported backup",
+  "chooseBackupFile": "Choose backup file",
+  "backupContent": "Backup content",
+  "backupOptions": "Backup options",
+  "backupPageTitle": "Backup",
+  "generatingBackup": "Generating backup",
+  "backupSectionSettings": "Settings",
+  "backupSectionFavorites": "Favorites",
+  "backupSectionQuick": "Quick access",
+  "backupSectionQuickHint": "Quick access data for each account",
+  "backupSectionRecents": "Recents",
+  "backupSectionRecentsHint": "Recent data for each account",
+  "backupSectionCookies": "Cookies",
+  "backupSectionCookiesHint": "Sensitive; equivalent to account sign-in credentials",
+  "backupSectionWebdavHint": "Sensitive; equivalent to WebDAV sign-in credentials",
+  "backupSectionEmpty": "Nothing selected",
+  "backupProtectionTitle": "Protect backup",
+  "backupProtectionIntro": "Encrypt the entire backup with a separate passphrase. It is never uploaded and cannot be recovered.",
+  "backupUseEncryption": "Encrypt with a backup passphrase",
+  "backupPassphraseReminder": "Remember this password; without it, the backup cannot be restored",
+  "backupPassphrase": "Backup passphrase",
+  "backupPassphraseHint": "At least 8 characters",
+  "backupPassphraseRequired": "Enter a backup passphrase",
+  "backupPassphraseTooShort": "Use at least 8 characters",
+  "backupPassphraseMismatch": "The backup passphrases do not match",
+  "backupEncryptionRequired": "Backups containing sign-in credentials or WebDAV passwords must be encrypted",
+  "backupEncryptionOff": "This backup will not be encrypted. Anyone who gets the file can read its contents.",
+  "backupUnlockTitle": "Unlock encrypted backup",
+  "backupUnlockMessage": "Enter the backup passphrase used when this file was created.",
+  "backupUnlockAction": "Unlock",
+  "backupPassphraseWrong": "The backup passphrase is incorrect or the file is damaged",
+  "restoreSensitiveAuthReason": "Verify your identity to use sign-in credentials from this backup",
+  "webdavSection": "WebDAV",
+  "webdavAccount": "WebDAV account",
+  "webdavServer": "WebDAV URL",
+  "webdavServerHint": "https://example.com/dav/",
+  "webdavUrlFormatError": "Invalid WebDAV URL",
+  "pleaseEnterWebdavServer": "Enter the WebDAV URL",
+  "webdavUsername": "Username",
+  "webdavPassword": "Password",
+  "webdavBackupPassphrase": "Backup passphrase",
+  "webdavBackupPassphraseHint": "Used to encrypt cloud backups; changing it affects new backups only",
+  "webdavPath": "Path",
+  "webdavPathHint": "Backup folder under the server URL",
+  "pleaseEnterUsername": "Enter the username",
+  "pleaseEnterPassword": "Enter the password",
+  "pleaseEnterWebdavPath": "Enter a path",
+  "webdavNotSet": "Not set",
+  "webdavNotConfigured": "WebDAV not configured",
+  "webdavBackupContentNotSelected": "No backup content selected",
+  "webdavAccountIncomplete": "The WebDAV account is incomplete. Re-enter its connection details.",
+  "webdavBackup": "Cloud backup",
+  "webdavTest": "Test connection",
+  "webdavTestOk": "Connected",
+  "webdavUpload": "Upload backup",
+  "webdavUploadDone": "Uploaded {name}",
+  "@webdavUploadDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "webdavRestore": "Restore from cloud",
+  "webdavNoBackups": "No backups in the cloud yet",
+  "selectRestoreVersion": "Select a version to restore",
+  "restoreLatestTag": "Latest",
+  "webdavAutoBackup": "Auto backup",
+  "webdavAutoBackupSubtitle": "Upload automatically at launch",
+  "webdavInterval": "Backup frequency",
+  "webdavDaily": "Daily",
+  "webdavWeekly": "Weekly",
+  "secureStorageResetTitle": "Sign in again",
+  "secureStorageResetMessage": "Secure storage was upgraded, so credentials saved by an older version could not be migrated. Favorites, settings, and local files remain; sign in again and re-enter the WebDAV password.",
+  "lastBackupAt": "Last backup: {time}",
+  "@lastBackupAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "neverBackedUp": "Not yet",
+  "backupFailed": "Last backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreConfirmTitle": "Restore from backup?",
+  "restoreConfirmMessage": "Content in the backup overwrites the matching data on this device; anything not in the backup is left untouched, and your sign-in is kept.",
+  "restoreKeepFavorites": "Keep current favorites",
+  "restoreKeepFavoritesHint": "Checked: keep existing favorites and append new ones (deduplicated). Unchecked: replace them with the backup.",
+  "restoreDone": "Restored from backup",
+  "dropFilesCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@dropFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropLinksCount": "{count, plural, =1{1 link} other{{count} links}}",
+  "@dropLinksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropUploadConfirm": "Upload to the current folder: {path}?",
+  "@dropUploadConfirm": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "dropPickAnotherFolder": "Change folder",
+  "dropAddFavorites": "Add to favorites",
+  "dropAddFavoritesHint": "Resolved shares are added to favorites directly",
+  "dropOpenLinks": "Open",
+  "dropOpenLinksHint": "Open these links one by one?",
+  "dropBatchFavorite": "Favorite all",
+  "dropMixedTitle": "This drop contains multiple content types and must be handled separately",
+  "dropContinue": "Continue",
+  "dropHoverUpload": "Drop to upload to {path}",
+  "@dropHoverUpload": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "dropHoverPickFolder": "Drop to choose a target folder",
+  "dropHoverFavorite": "Drop to add to favorites",
+  "dropHoverOpenLink": "Drop to open the link",
+  "dropHoverMixed": "Drop to handle the types separately",
+  "dropUploaded": "Uploaded {count} file(s)",
+  "@dropUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropSkippedUploads": "{count} file(s) were skipped",
+  "@dropSkippedUploads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropFavorited": "Added {count} to favorites",
+  "@dropFavorited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropNeedsPassword": "{count} need an access code",
+  "@dropNeedsPassword": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropDuplicated": "{count} already in favorites",
+  "@dropDuplicated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropFailed": "{count} failed",
+  "@dropFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutVersion": "{version} (build {build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutTerms": "Terms of service",
+  "aboutPrivacy": "Privacy policy",
+  "aboutLicenses": "Open-source licenses",
+  "aboutProjectHome": "Project homepage",
+  "aboutSubmitIssue": "Report an issue",
+  "relatedInfo": "Device info",
+  "aboutBuildInfo": "Build info",
+  "details": "Details",
+  "buildTime": "Build time",
+  "commitHash": "Commit",
+  "update": "Updates",
+  "updateNotChecked": "Not checked yet",
+  "updateCheckingTitle": "Checking for updates…",
+  "updateUpToDateTitle": "You're up to date",
+  "updateFoundTitle": "New version available",
+  "updateFailed": "Update check failed",
+  "updateUnsupported": "Update checks aren't supported on this platform",
+  "updateLastCheckAt": "Last checked {time}",
+  "@updateLastCheckAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReachFailed": "Couldn't reach GitHub ({code})",
+  "@updateReachFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheck": "Check for updates",
+  "updateCheckingShort": "Checking",
+  "updateRecheck": "Check again",
+  "updateAction": "Update",
+  "updateVersionInfo": "Version",
+  "updateChangelog": "Release notes",
+  "updateChannel": "Update channel",
+  "updateChannelStable": "Stable",
+  "updateChannelBeta": "Beta",
+  "updateAutoCheck": "Check for updates automatically",
+  "updateDialogTitle": "New version {version} available",
+  "@updateDialogTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateViewDetails": "View details",
+  "updateDetectedSubtitle": "Update available",
+  "timeJustNow": "Just now",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday",
+  "timeMinutesAgo": "{count} min ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeTodayAt": "Today {time}",
+  "@timeTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeYesterdayAt": "Yesterday {time}",
+  "@timeYesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeMonthDay": "{month}/{day}",
+  "@timeMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYearMonthDay": "{year}/{month}/{day}",
+  "@timeYearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "firstRunWelcome": "Welcome to LanCloud",
+  "firstRunMessage": "Please read and accept the Terms of Service and Privacy Policy before continuing.",
+  "agreeAndContinue": "Next",
+  "disagreeAndExit": "Decline and exit",
+  "recentLimit": "Recent items limit",
+  "recentLimitOff": "Don't record",
+  "recentLimitValue": "{count} items",
+  "@recentLimitValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recentLimitKeywords": "recent limit history",
+  "categoryAccessibility": "Accessibility",
+  "globalAnimations": "Global animations",
+  "motionModeAuto": "Auto",
+  "motionModeAutoSubtitle": "Automatically disable animations when accessibility features are on",
+  "motionModeEnabled": "On",
+  "motionModeDisabled": "Off",
+  "motionModeKeywords": "animation motion global accessibility reduce remove",
+  "a11yFeedback": "Accessibility issues",
+  "a11yFeedbackKeywords": "accessibility screen reader feedback issue email",
+  "a11yFeedbackDialogTitle": "Report an accessibility issue",
+  "a11yFeedbackDialogBody": "If you run into an accessibility issue but would rather not report it on GitHub, you can send feedback by email here.",
+  "feedback": "Feedback",
+  "emailCopied": "Email address copied",
+  "termsBody": "Terms of Service\n\n1. This is an unofficial third-party LanZou Cloud client for personal use. It is not affiliated with, authorized by, or endorsed by LanZou.\n\n2. You use your own LanZou account. Do not use this app to violate LanZou's terms, applicable laws, or the rights of others.\n\n3. The app is provided \"as is\", without warranty of any kind. Risks such as account restrictions, data loss, or failed uploads/downloads are yours to bear.\n\n4. The APIs used are collected from public and unofficial sources and may stop working at any time.\n\n5. The app is open source under the Apache License 2.0. You may modify and redistribute the code, keeping the original license and copyright notices.\n\n6. Continuing to use the app means you have read and accepted these terms; if not, please uninstall it.",
+  "privacyBody": "Privacy Policy\n\n1. The app collects and uploads no personal data. There is no account system, analytics, ads, or crash-reporting SDK.\n\n2. Your LanZou account (cookie), nickname, favorites, recents, transfer history and settings stay on this device. The cookie is kept in encrypted system storage; viewing it requires biometric or screen-lock verification. Runtime logs (errors plus version info) are also kept on this device, and are written to the location you choose via the system save dialog only when you tap Export runtime logs.\n\n3. The app talks directly to official LanZou endpoints (pc.woozooo.com, up.woozooo.com, etc.); requests only serve the actions you start, such as signing in, listing, uploading or downloading.\n\n4. Sharing goes through the system share sheet: content or files are handed to the app you pick, only when you tap share. The clipboard is written only when you tap Copy; Detect clipboard links is off by default, and once you turn it on under Settings - Notifications the app reads the clipboard when returning to the foreground only to detect LanCloud share links and offer to open them, never uploading it.\n\n5. If you configure WebDAV under Backup & restore, backups are uploaded to the server you enter. Backups containing cookies or WebDAV passwords must use a separate backup passphrase and are encrypted as a whole; other backups can also be encrypted. Enabling WebDAV and choosing the server is entirely up to you.\n\n6. The camera permission is only for QR scanning, the install-apps permission is only for opening APKs downloaded, and ignoring battery optimization only keeps background transfers stable. All can be revoked in system settings.\n\n7. Uninstalling the app deletes the accounts and data stored on this device, so back up first.",
+  "profileAvatarTitle": "Avatar",
+  "profileAvatarPick": "Choose from photos",
+  "profileAvatarClear": "Remove custom avatar",
+  "profileAvatarFailed": "Couldn't read that image, try another one",
+  "profileNicknameTitle": "Edit nickname",
+  "profileNicknameHint": "Leave empty to use the account nickname"
+}

@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - refs/**
+    - outputs/**
+    - ohos/**
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    # 内置的第三方插件源码（只参与编译，不参与本项目的 lint）
+    - third_party/**

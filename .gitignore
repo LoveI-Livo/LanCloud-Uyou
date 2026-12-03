@@ -1,0 +1,77 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# 构建产物与参考仓库不入库
+/outputs/
+/refs/
+/coverage/
+
+# 发布说明以 GitHub Releases 为归档，仓库只保留模板
+/docs/releases/*.md
+!/docs/releases/TEMPLATE.md
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Flutter DevTools related
+devtools_options.yaml
+
+# Android Studio will place build artifacts here
+/android/.kotlin/
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/build/
+
+# 密钥与敏感信息：签名私钥、密码、Play 签名导出文件等一律不入库
+key.properties
+signing.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pepk
+*.pem
+*.key
+*.bks
+# 上传 GitHub Secrets 时临时生成的 Base64 文本，禁止入库
+/android/app/keystore.base64.txt
+
+# Widget Preview related
+.widget_preview/
+.tool/
+dist/

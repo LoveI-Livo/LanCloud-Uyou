@@ -1,0 +1,99 @@
+name: 优享专版构建（iOS + Android）
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  release:
+    types: [ published ]
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: stable
+          cache: true
+      - name: 依赖
+        run: flutter pub get
+      - name: 构建 APK
+        run: flutter build apk --release --no-pub
+      - name: 命名产物
+        run: |
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | cut -d+ -f1)
+          mv build/app/outputs/flutter-apk/app-release.apk "LanCloud-Uyou-v${V}-android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uyou-android-apk
+          path: LanCloud-Uyou-v*-android.apk
+
+  ios:
+    name: iOS IPA（未签名）
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CODE_SIGNING_ALLOWED: "NO"
+      CODE_SIGNING_REQUIRED: "NO"
+      CODE_SIGN_IDENTITY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: stable
+          cache: true
+      - name: 依赖
+        run: flutter pub get
+      - name: 生成 Xcode 配置
+        run: flutter build ios --release --config-only --no-codesign --no-pub
+      - name: Xcode 构建（禁用签名）
+        run: |
+          set -e
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ../build/ios_dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
+      - name: 打包 IPA
+        run: |
+          set -e
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | cut -d+ -f1)
+          APP=build/ios_dd/Build/Products/Release-iphoneos/Runner.app
+          test -d "$APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "LanCloud-Uyou-v${V}-ios-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uyou-ios-ipa
+          path: LanCloud-Uyou-v*-ios-unsigned.ipa
+
+  source:
+    name: 源码包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 打包源码
+        run: |
+          V=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | cut -d+ -f1)
+          zip -qry "LanCloud-Uyou-v${V}-source.zip" lib ios android assets test tool tools docs third_party pubspec.yaml pubspec.lock analysis_options.yaml l10n.yaml README.md LICENSE .metadata .github
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uyou-source-zip
+          path: LanCloud-Uyou-v*-source.zip

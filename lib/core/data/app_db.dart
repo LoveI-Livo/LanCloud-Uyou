@@ -1,0 +1,831 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
+
+import '../platform_support.dart';
+import 'account_data.dart';
+
+/// 快速访问里固定的一个网盘目录（按账号区分）。
+class PinItem {
+  PinItem({
+    required this.id,
+    required this.account,
+    required this.name,
+    required this.ref,
+    this.path = '',
+    this.createdAt = 0,
+  });
+
+  final int id;
+  final String account;
+  final String name;
+
+  /// 网盘目录 id。
+  final String ref;
+
+  /// 固定时的目录路径，例如 根目录/示例目录。
+  final String path;
+  final int createdAt;
+}
+
+class FavoriteItem {
+  FavoriteItem({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.ref,
+    this.pwd = '',
+    this.size = '',
+    this.title = '',
+    this.sharer = '',
+    this.createdAt = 0,
+  });
+
+  final int id;
+  final String kind; // file | folder | shareFile | shareFolder
+  final String name;
+  final String ref; // file id / folder id / share url
+  final String pwd;
+  final String size;
+  final String title;
+  final String sharer;
+  final int createdAt;
+
+  /// 显示名称：用户改过「标题」就用它，否则用文件 / 文件夹名。
+  String get displayName => title.isEmpty ? name : title;
+}
+
+class RecentItem {
+  RecentItem({
+    required this.id,
+    required this.account,
+    required this.kind,
+    required this.name,
+    required this.ref,
+    this.pwd = '',
+    this.openedAt = 0,
+  });
+
+  final int id;
+  final String account;
+  final String kind;
+  final String name;
+  final String ref;
+  final String pwd;
+  final int openedAt;
+}
+
+class AppDb {
+  AppDb._();
+
+  static final AppDb instance = AppDb._();
+
+  Database? _db;
+
+  /// 收藏/最近使用发生变化时自增，供首页即时刷新。
+  final ValueNotifier<int> revision = ValueNotifier(0);
+
+  void _touch() => revision.value += 1;
+
+  Future<Database> get db async => _db ??= await _open();
+
+  Future<Database> _open() async {
+    final path = p.join(await _databaseDirectory(), 'lancloud.db');
+    return openDatabase(
+      path,
+      version: 12,
+      onCreate: (db, version) async {
+        await db.execute(
+          'CREATE TABLE favorites('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT,'
+          'kind TEXT NOT NULL,'
+          'name TEXT NOT NULL,'
+          'ref TEXT NOT NULL,'
+          'pwd TEXT DEFAULT "",'
+          'size TEXT DEFAULT "",'
+          'title TEXT DEFAULT "",'
+          'sharer TEXT DEFAULT "",'
+          'created_at INTEGER NOT NULL)',
+        );
+        // 收藏判定按 ref（分享链接）查，加索引省得整表扫
+        await db.execute('CREATE INDEX idx_favorites_ref ON favorites(ref)');
+        await db.execute(
+          'CREATE TABLE recents('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT,'
+          'account TEXT NOT NULL,'
+          'kind TEXT NOT NULL,'
+          'name TEXT NOT NULL,'
+          'ref TEXT NOT NULL,'
+          'pwd TEXT DEFAULT "",'
+          'opened_at INTEGER NOT NULL)',
+        );
+        await db.execute(
+          'CREATE TABLE pins('
+          'id INTEGER PRIMARY KEY AUTOINCREMENT,'
+          'account TEXT NOT NULL,'
+          'name TEXT NOT NULL,'
+          'ref TEXT NOT NULL,'
+          'path TEXT DEFAULT "",'
+          'created_at INTEGER NOT NULL)',
+        );
+        await db.execute(
+          'CREATE TABLE transfers('
+          'id TEXT PRIMARY KEY,'
+          'kind TEXT NOT NULL,'
+          'name TEXT DEFAULT "",'
+          'status TEXT NOT NULL,'
+          'total INTEGER DEFAULT 0,'
+          'received INTEGER DEFAULT 0,'
+          'error TEXT DEFAULT "",'
+          'saved_path TEXT DEFAULT "",'
+          'ref TEXT DEFAULT "",'
+          'folder_id TEXT DEFAULT "",'
+          'folder_name TEXT DEFAULT "",'
+          'referer TEXT DEFAULT "",'
+          'pwd TEXT DEFAULT "",'
+          'local_path TEXT DEFAULT "",'
+          'account TEXT DEFAULT "",'
+          'created_at INTEGER NOT NULL)',
+        );
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            'CREATE TABLE IF NOT EXISTS downloads('
+            'ref TEXT PRIMARY KEY,'
+            'name TEXT DEFAULT "",'
+            'path TEXT DEFAULT "",'
+            'created_at INTEGER NOT NULL)',
+          );
+        }
+        if (oldVersion < 3) {
+          await db.execute(
+            'CREATE TABLE IF NOT EXISTS transfers('
+            'id TEXT PRIMARY KEY,'
+            'kind TEXT NOT NULL,'
+            'name TEXT DEFAULT "",'
+            'status TEXT NOT NULL,'
+            'total INTEGER DEFAULT 0,'
+            'received INTEGER DEFAULT 0,'
+            'error TEXT DEFAULT "",'
+            'saved_path TEXT DEFAULT "",'
+            'ref TEXT DEFAULT "",'
+            'folder_id TEXT DEFAULT "",'
+            'created_at INTEGER NOT NULL)',
+          );
+        }
+        if (oldVersion < 4) {
+          await db.execute(
+            'ALTER TABLE favorites ADD COLUMN title TEXT DEFAULT ""',
+          );
+          await db.execute(
+            'ALTER TABLE favorites ADD COLUMN sharer TEXT DEFAULT ""',
+          );
+        }
+        if (oldVersion < 5) {
+          // 快速访问从收藏表独立出来，并按账号区分；
+          // 旧数据没有账号信息，account 留空表示所有账号可见。
+          await db.execute(
+            'CREATE TABLE IF NOT EXISTS pins('
+            'id INTEGER PRIMARY KEY AUTOINCREMENT,'
+            'account TEXT NOT NULL,'
+            'name TEXT NOT NULL,'
+            'ref TEXT NOT NULL,'
+            'created_at INTEGER NOT NULL)',
+          );
+          final legacy = await db.query(
+            'favorites',
+            where: 'kind = ?',
+            whereArgs: ['pinFolder'],
+          );
+          for (final row in legacy) {
+            await db.insert('pins', {
+              'account': '',
+              'name': '${row['name']}',
+              'ref': '${row['ref']}',
+              'created_at':
+                  row['created_at'] ?? DateTime.now().millisecondsSinceEpoch,
+            });
+          }
+          await db.delete(
+            'favorites',
+            where: 'kind = ?',
+            whereArgs: ['pinFolder'],
+          );
+        }
+        if (oldVersion < 6) {
+          // 快速访问记录所在路径，用于首页副标题
+          await db.execute('ALTER TABLE pins ADD COLUMN path TEXT DEFAULT ""');
+        }
+        if (oldVersion < 7) {
+          // 收藏判定（属性弹窗的收藏选中态）按 ref 查：加索引，别整表扫
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_favorites_ref ON favorites(ref)',
+          );
+        }
+        if (oldVersion < 8) {
+          // 下载任务重启后重试：留一份分享链接（+密码），用来重新解析直链
+          await db.execute(
+            'ALTER TABLE transfers ADD COLUMN referer TEXT DEFAULT ""',
+          );
+          await db.execute(
+            'ALTER TABLE transfers ADD COLUMN pwd TEXT DEFAULT ""',
+          );
+        }
+        if (oldVersion < 9) {
+          // 上传任务重启后重试：留一份源文件路径（选文件 / 拖拽会先落到
+          // 应用缓存目录，重启后路径仍然可用；缓存被清掉时重试会提示重新选择）
+          await db.execute(
+            'ALTER TABLE transfers ADD COLUMN local_path TEXT DEFAULT ""',
+          );
+        }
+        if (oldVersion < 10) {
+          // 上传要带账号 Cookie：把任务所属账号也持久化，重启后重试才不会
+          // 拿着空账号去上传（服务端会回 "login not"）
+          await db.execute(
+            'ALTER TABLE transfers ADD COLUMN account TEXT DEFAULT ""',
+          );
+        }
+        if (oldVersion < 11) {
+          // “已加入下载”以 transfers 为唯一状态源，不再保留独立下载历史。
+          await db.execute('DROP TABLE IF EXISTS downloads');
+          await db.execute("DELETE FROM transfers WHERE status = 'canceled'");
+        }
+        if (oldVersion < 12) {
+          // 待开始上传的副标题需要目录名称；旧记录无法可靠回填，保留空串。
+          await db.execute(
+            'ALTER TABLE transfers ADD COLUMN folder_name TEXT DEFAULT ""',
+          );
+        }
+      },
+    );
+  }
+
+  /// 数据库目录。
+  ///
+  /// Android / iOS 沿用 sqflite 的原生实现（系统提供的 databases 目录）；
+  /// 桌面端（Windows）没有 sqflite 原生插件，切到 sqflite_common_ffi
+  /// 并把库文件放在应用支持目录（`%APPDATA%\<包名>\lancloud`），
+  /// 而不是跟着 exe 走，避免安装在 Program Files 时没有写权限。
+  Future<String> _databaseDirectory() async {
+    // 测试可以显式指定目录（例如要预置一个旧版本库来验迁移）；
+    // 没有指定时，测试环境给每个测试文件一个自己的临时目录。
+    final override = debugDatabaseDirectory;
+    if (override != null) {
+      final dir = Directory(override);
+      if (!dir.existsSync()) dir.createSync(recursive: true);
+      return override;
+    }
+    // 测试环境（flutter test）给每个测试文件（独立 isolate）一个自己的数据库目录：
+    // 并行跑的测试文件共用同一个 lancloud.db 时会互相污染、偶发 database is locked
+    // （表现为随机某个用例失败、重跑就过）。生产运行不会带上这个环境变量。
+    if (Platform.environment['FLUTTER_TEST'] == 'true') {
+      return _testDatabaseDir ??= Directory.systemTemp
+          .createTempSync('lancloud_test_db_')
+          .path;
+    }
+    if (!PlatformSupport.isDesktop) return getDatabasesPath();
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    try {
+      final dir = await getApplicationSupportDirectory();
+      await dir.create(recursive: true);
+      return dir.path;
+    } catch (_) {
+      // 兜底：单元测试等没有 path_provider 实现的环境
+      return databaseFactory.getDatabasesPath();
+    }
+  }
+
+  /// 测试环境下的数据库目录（每个测试文件只建一次）。
+  static String? _testDatabaseDir;
+
+  /// 测试用：显式指定数据库目录（例如迁移测试要预置旧版本库）。
+  @visibleForTesting
+  static String? debugDatabaseDirectory;
+
+  // ---------------------------------------------------------------- transfers
+
+  Future<void> saveTransfer({
+    required String id,
+    required String kind,
+    required String name,
+    required String status,
+    int total = 0,
+    int received = 0,
+    String error = '',
+    String savedPath = '',
+    String ref = '',
+    String folderId = '',
+    String folderName = '',
+    String referer = '',
+    String pwd = '',
+    String localPath = '',
+    String account = '',
+  }) async {
+    final database = await db;
+    final values = <String, Object?>{
+      'kind': kind,
+      'name': name,
+      'status': status,
+      'total': total,
+      'received': received,
+      'error': error,
+      'saved_path': savedPath,
+      'ref': ref,
+      'folder_id': folderId,
+      'folder_name': folderName,
+      'referer': referer,
+      'pwd': pwd,
+      'local_path': localPath,
+      'account': account,
+    };
+    final updated = await database.update(
+      'transfers',
+      values,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (updated == 0) {
+      await database.insert('transfers', {
+        'id': id,
+        ...values,
+        'created_at': DateTime.now().millisecondsSinceEpoch,
+      });
+    }
+  }
+
+  Future<List<Map<String, Object?>>> loadTransfers() async {
+    final database = await db;
+    return database.query('transfers', orderBy: 'created_at ASC');
+  }
+
+  Future<void> deleteTransfer(String id) async {
+    final database = await db;
+    await database.delete('transfers', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// 批量删除传输记录：一条 SQL 落库，避免逐条删除带来的多次写盘。
+  Future<void> deleteTransfers(List<String> ids) async {
+    if (ids.isEmpty) return;
+    final database = await db;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    await database.delete(
+      'transfers',
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
+  }
+
+  // ---------------------------------------------------------------- favorites
+
+  Future<void> addFavorite({
+    required String kind,
+    required String name,
+    required String ref,
+    String pwd = '',
+    String size = '',
+    String title = '',
+    String sharer = '',
+  }) async {
+    final database = await db;
+    await database.delete('favorites', where: 'ref = ?', whereArgs: [ref]);
+    await database.insert('favorites', {
+      'kind': kind,
+      'name': name,
+      'ref': ref,
+      'pwd': pwd,
+      'size': size,
+      'title': title,
+      'sharer': sharer,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    });
+    _touch();
+  }
+
+  Future<void> updateFavorite(
+    int id, {
+    String? title,
+    String? ref,
+    String? pwd,
+    String? name,
+    String? sharer,
+    String? size,
+  }) async {
+    final database = await db;
+    await database.update(
+      'favorites',
+      {
+        'title': ?title,
+        'ref': ?ref,
+        'pwd': ?pwd,
+        'name': ?name,
+        'sharer': ?sharer,
+        'size': ?size,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    _touch();
+  }
+
+  Future<void> removeFavorite(String ref) async {
+    final database = await db;
+    await database.delete('favorites', where: 'ref = ?', whereArgs: [ref]);
+    _touch();
+  }
+
+  Future<void> removeFavoriteById(int id) async {
+    final database = await db;
+    await database.delete('favorites', where: 'id = ?', whereArgs: [id]);
+    _touch();
+  }
+
+  /// 批量删除收藏：一次落库、一次通知，列表整体刷新一遍
+  /// （逐条删会触发多次 revision，界面看起来是条目一个个消失）。
+  Future<void> removeFavoritesByIds(List<int> ids) async {
+    if (ids.isEmpty) return;
+    final database = await db;
+    final placeholders = List.filled(ids.length, '?').join(',');
+    await database.delete(
+      'favorites',
+      where: 'id IN ($placeholders)',
+      whereArgs: ids,
+    );
+    _touch();
+  }
+
+  Future<bool> isFavorite(String ref) async {
+    final database = await db;
+    final rows = await database.query(
+      'favorites',
+      where: 'ref = ?',
+      whereArgs: [ref],
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<List<FavoriteItem>> favorites() async {
+    final database = await db;
+    final rows = await database.query(
+      'favorites',
+      where: 'kind != ?',
+      whereArgs: ['pinFolder'],
+      orderBy: 'created_at DESC',
+    );
+    return rows
+        .map(
+          (r) => FavoriteItem(
+            id: r['id'] as int,
+            kind: '${r['kind']}',
+            name: '${r['name']}',
+            ref: '${r['ref']}',
+            pwd: '${r['pwd']}',
+            size: '${r['size']}',
+            title: '${r['title'] ?? ''}',
+            sharer: '${r['sharer'] ?? ''}',
+            createdAt: r['created_at'] as int,
+          ),
+        )
+        .toList();
+  }
+
+  // --------------------------------------------------------------------- pins
+
+  /// 某个账号的快速访问（旧数据 account 为空，所有账号都可见）。
+  Future<List<PinItem>> pins(String account) async {
+    final database = await db;
+    final rows = await database.query(
+      'pins',
+      where: "account = ? OR account = ''",
+      whereArgs: [account],
+      orderBy: 'created_at DESC',
+    );
+    return rows
+        .map(
+          (r) => PinItem(
+            id: r['id'] as int,
+            account: '${r['account']}',
+            name: '${r['name']}',
+            ref: '${r['ref']}',
+            path: '${r['path'] ?? ''}',
+            createdAt: r['created_at'] as int,
+          ),
+        )
+        .toList();
+  }
+
+  Future<bool> isPinned(String account, String ref) async {
+    final database = await db;
+    final rows = await database.query(
+      'pins',
+      where: "ref = ? AND (account = ? OR account = '')",
+      whereArgs: [ref, account],
+    );
+    return rows.isNotEmpty;
+  }
+
+  Future<void> addPin({
+    required String account,
+    required String name,
+    required String ref,
+    String path = '',
+  }) async {
+    final database = await db;
+    await database.delete('pins', where: 'ref = ?', whereArgs: [ref]);
+    await database.insert('pins', {
+      'account': account,
+      'name': name,
+      'ref': ref,
+      'path': path,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+    });
+    _touch();
+  }
+
+  Future<void> removePin(String ref) async {
+    final database = await db;
+    await database.delete('pins', where: 'ref = ?', whereArgs: [ref]);
+    _touch();
+  }
+
+  /// 批量移除快速访问条目（删除文件夹时同步清理，一次通知）。
+  Future<void> removePins(Iterable<String> refs) async {
+    final list = refs.toList();
+    if (list.isEmpty) return;
+    final database = await db;
+    final placeholders = List.filled(list.length, '?').join(', ');
+    await database.delete(
+      'pins',
+      where: 'ref IN ($placeholders)',
+      whereArgs: list,
+    );
+    _touch();
+  }
+
+  /// 把某个固定目录移到最前（刷新创建时间即可，列表按创建时间倒序）。
+  Future<void> movePinToTop(String ref) async {
+    final database = await db;
+    await database.update(
+      'pins',
+      {'created_at': DateTime.now().millisecondsSinceEpoch},
+      where: 'ref = ?',
+      whereArgs: [ref],
+    );
+    _touch();
+  }
+
+  // ------------------------------------------------------------------ recents
+
+  Future<void> addRecent({
+    required String account,
+    required String kind,
+    required String name,
+    required String ref,
+    String pwd = '',
+    int limit = 50,
+  }) async {
+    if (limit <= 0) return;
+    final database = await db;
+    await database.delete(
+      'recents',
+      where: 'account = ? AND ref = ?',
+      whereArgs: [account, ref],
+    );
+    await database.insert('recents', {
+      'account': account,
+      'kind': kind,
+      'name': name,
+      'ref': ref,
+      'pwd': pwd,
+      'opened_at': DateTime.now().millisecondsSinceEpoch,
+    });
+    await _trimRecents(database, account, limit);
+    _touch();
+  }
+
+  /// 按上限裁剪某个账号的最近使用（0 表示清空该账号的记录）。
+  Future<void> trimRecents(String account, int limit) async {
+    final database = await db;
+    await _trimRecents(database, account, limit);
+    _touch();
+  }
+
+  Future<void> _trimRecents(
+    Database database,
+    String account,
+    int limit,
+  ) async {
+    if (limit <= 0) {
+      await database.delete(
+        'recents',
+        where: 'account = ?',
+        whereArgs: [account],
+      );
+      return;
+    }
+    await database.rawDelete(
+      'DELETE FROM recents WHERE id NOT IN '
+      '(SELECT id FROM recents WHERE account = ? ORDER BY opened_at DESC LIMIT ?) '
+      'AND account = ?',
+      [account, limit, account],
+    );
+  }
+
+  Future<List<RecentItem>> recents(String account, {int limit = 20}) async {
+    final database = await db;
+    final rows = await database.query(
+      'recents',
+      where: 'account = ?',
+      whereArgs: [account],
+      orderBy: 'opened_at DESC',
+      limit: limit,
+    );
+    return rows
+        .map(
+          (r) => RecentItem(
+            id: r['id'] as int,
+            account: '${r['account']}',
+            kind: '${r['kind']}',
+            name: '${r['name']}',
+            ref: '${r['ref']}',
+            pwd: '${r['pwd']}',
+            openedAt: r['opened_at'] as int,
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> clearRecents(String account) async {
+    final database = await db;
+    await database.delete(
+      'recents',
+      where: 'account = ?',
+      whereArgs: [account],
+    );
+    _touch();
+  }
+
+  /// 清掉某个账号的快速访问（「清除数据」的「此账号-快速访问」）。
+  ///
+  /// account 为空的旧数据（所有账号可见）不算这个账号的，跟随
+  /// [clearOtherUsageData] 清理。
+  Future<void> clearPins(String account) async {
+    final database = await db;
+    await database.delete('pins', where: 'account = ?', whereArgs: [account]);
+    _touch();
+  }
+
+  /// 清掉除 [account] 以外其它账号的快速访问与最近使用
+  /// （「清除数据」的「其他账号数据」；account 为空的旧数据同样算「其它」）。
+  Future<void> clearOtherUsageData(String account) async {
+    final database = await db;
+    await database.delete('pins', where: 'account != ?', whereArgs: [account]);
+    await database.delete(
+      'recents',
+      where: 'account != ?',
+      whereArgs: [account],
+    );
+    _touch();
+  }
+
+  /// 移除某个账号在本机留下的使用数据：快速访问与最近使用。
+  ///
+  /// 供「移除账号」时勾选「清除使用数据」使用；收藏按分享链接记（不分账号）、
+  /// 下载记录与磁盘上的文件都不动。
+  Future<void> clearUsageData(String account) async {
+    final database = await db;
+    await database.delete('pins', where: 'account = ?', whereArgs: [account]);
+    await database.delete(
+      'recents',
+      where: 'account = ?',
+      whereArgs: [account],
+    );
+    _touch();
+  }
+
+  /// 删除某条最近使用记录（首页条目菜单的「删除此条记录」）。
+  Future<void> removeRecent({
+    required String account,
+    required String ref,
+  }) async {
+    final database = await db;
+    await database.delete(
+      'recents',
+      where: 'account = ? AND ref = ?',
+      whereArgs: [account, ref],
+    );
+    _touch();
+  }
+
+  // ------------------------------------------------------------------- backup
+
+  /// 备份：导出会随备份迁移的本地表。
+  /// 快速访问（pins）与最近使用（recents）按账号分组，其余表平铺。
+  /// 传输列表不参与备份（迁移意义不大）。
+  /// 导出本地表；按备份内容裁剪。
+  Future<Map<String, Object?>> exportTables({
+    bool favorites = true,
+    bool pins = true,
+    bool recents = true,
+  }) async {
+    final database = await db;
+    return {
+      if (favorites) 'favorites': await database.query('favorites'),
+      if (pins) 'pins': groupByAccount(await database.query('pins')),
+      if (recents) 'recents': groupByAccount(await database.query('recents')),
+    };
+  }
+
+  static const _tableColumns = <String, List<String>>{
+    'favorites': [
+      'id',
+      'kind',
+      'name',
+      'ref',
+      'pwd',
+      'size',
+      'title',
+      'sharer',
+      'created_at',
+    ],
+    'pins': ['id', 'account', 'name', 'ref', 'path', 'created_at'],
+    'recents': ['id', 'account', 'kind', 'name', 'ref', 'pwd', 'opened_at'],
+  };
+
+  /// 恢复：整表替换备份里的数据，忽略未知列与非 Map 行。
+  /// 兼容两种格式：按账号分组的 `{data_version, data}`，以及早期的平铺数组；
+  /// 早期把快速访问混在 favorites 里的备份会自动恢复到 pins 表。
+  ///
+  /// [mergeFavorites] 为真时收藏夹做增量合并（按 ref 去重，保留原收藏），
+  /// 不再整表覆盖。
+  Future<void> importTables(
+    Map<String, dynamic> data, {
+    bool mergeFavorites = false,
+  }) async {
+    final database = await db;
+    await database.transaction((txn) async {
+      for (final table in _tableColumns.keys) {
+        final raw = data[table];
+        if (raw == null) continue;
+        var rows = rowsOfAccountData(raw);
+        if (table == 'favorites') {
+          final legacyPins = rows
+              .where((row) => '${row['kind']}' == 'pinFolder')
+              .toList();
+          rows = rows.where((row) => '${row['kind']}' != 'pinFolder').toList();
+          for (final pin in legacyPins) {
+            await txn.insert('pins', {
+              'account': '${pin['account'] ?? ''}',
+              'name': '${pin['name'] ?? ''}',
+              'ref': '${pin['ref'] ?? ''}',
+              'created_at':
+                  pin['created_at'] ?? DateTime.now().millisecondsSinceEpoch,
+            }, conflictAlgorithm: ConflictAlgorithm.replace);
+          }
+        }
+        final columns = _tableColumns[table]!;
+        // 收藏夹增量合并：按 ref 去重后追加，原收藏保持不动
+        if (table == 'favorites' && mergeFavorites) {
+          final existing = await txn.query('favorites', columns: ['ref']);
+          final refs = existing.map((row) => '${row['ref']}').toSet();
+          for (final row in rows) {
+            final ref = '${row['ref']}';
+            if (ref.isEmpty || !refs.add(ref)) continue;
+            final values = <String, Object?>{
+              for (final key in columns)
+                // id 交给数据库重新分配，避免和原收藏的主键撞车
+                if (key != 'id' && row.containsKey(key)) key: row[key],
+            };
+            if (values.isEmpty) continue;
+            await txn.insert(
+              'favorites',
+              values,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+          continue;
+        }
+        await txn.delete(table);
+        for (final row in rows) {
+          final values = <String, Object?>{
+            for (final key in columns)
+              if (row.containsKey(key)) key: row[key],
+          };
+          if (values.isEmpty) continue;
+          await txn.insert(
+            table,
+            values,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      }
+    });
+    _touch();
+  }
+}
