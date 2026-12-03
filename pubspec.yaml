@@ -41,18 +41,18 @@ dependencies:
   intl: any
 
   dio: ^5.11.1
-  sqflite: ^2.4.5
+  sqflite: ^2.4.6
   # 桌面端（Windows）用 FFI 实现跑 SQLite；Android/iOS 仍走 sqflite 原生实现
-  sqflite_common_ffi: ^2.4.5
+  sqflite_common_ffi: ^2.4.7
   # Windows 注册表（「清除数据」的注册表项目）：win32 API + FFI 字符串工具
   ffi: ^2.2.0
   win32: ^6.4.0
   path: ^1.9.1
   path_provider: ^2.1.6
   shared_preferences: ^2.5.5
-  shared_preferences_android: ^2.5.4
+  shared_preferences_android: ^2.5.5
   flutter_secure_storage: ^11.2.0
-  file_picker: ">=13.3.0 <13.3.1"
+  file_picker: ^13.4.1
   # 13.3.1 起 dbus 依赖 0.8.0，而 desktop_drop 0.8.4 依赖 0.7.10，冲突。
   # 等 file_picker 跟进 cross_file 0.4 后再处理。
   open_filex: ^5.0.0
@@ -71,7 +71,7 @@ dependencies:
   # 2.x 起基于 material_ui（1.x 给的是框架版 ColorScheme，迁移后类型对不上）
   dynamic_color: 2.1.0
   zxing2: ^0.2.4
-  image: ^4.12.0
+  image: ^4.13.1
   # Windows / macOS / Linux 的窗口级拖拽（拖文件或链接进来）
   # 0.9.x 改用 cross_file 0.4 / Win32 6；file_picker 13 尚未跟进
   # cross_file 0.4（但已依赖 Win32 6），两者暂时无法同时解析。
@@ -89,14 +89,14 @@ dependencies:
   # 优享版接口：AES-128-ECB 加密时间戳（cryptography 2.x 只有 CBC/GCM）
   pointycastle: ^4.0.0
   # 100MB 单文件压缩：ZIP 流式打包（不分卷）
-  archive: ^4.5.2
-  crypto: ^3.0.7
+  archive: ^4.7.1
+  crypto: ^3.0.8
   # 视频超限时的逐档转码（内置一份：原插件 apply 了 kotlin-android，
   # 在 AGP 9 的内置 Kotlin 下会直接构建失败，这里改走本地补丁版）
   video_compress:
     path: third_party/video_compress
   # 应用级状态与依赖注入统一使用 Riverpod。
-  flutter_riverpod: ^3.4.3
+  flutter_riverpod: ^3.5.0
   share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
