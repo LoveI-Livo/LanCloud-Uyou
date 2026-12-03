@@ -1,65 +1,75 @@
-# 蓝奏云优享版客户端（基于 LanCloud v26.1.0-rc.6 源码）
+# 蓝奏云优享
 
-这是在你给的 **`LanCloud-v26.1.0-rc.6-source.zip`** 原封不动的基础上做的优享版（ilanzou）客户端：
-不替换基线、不拿别的版本顶替，源码主体仍是 rc.6，只在它上面加了优享版能力与新的玻璃 UI。
+一个面向 **蓝奏云优享版（ilanzou.com）** 的第三方客户端。基于 [LanCloud](https://github.com/Tgaisen/LanCloud) `v26.1.0-rc.6` 源码二次开发，补上优享会员的账号体系、会员权益展示与一套自绘的玻璃界面。
 
-| 项目 | 信息 |
+<p>
+<img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white">
+<img alt="Dart" src="https://img.shields.io/badge/Dart-3.13.7-0175C2?logo=dart&logoColor=white">
+<img alt="License" src="https://img.shields.io/badge/License-Apache--2.0-blue">
+<img alt="Platform" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey">
+</p>
+
+---
+
+## 简介
+
+蓝奏云优享版和普通版的接口是两套东西：普通版靠网页 Cookie 登录，优享版走 `api.ilanzou.com` 的 App 接口，带了请求签名和密码公钥加密；会员的 10T 空间也是分散在 `totalSize / vipSize / rewardSize` 三个字段里返回的。
+
+上游 LanCloud 只做了普通版。这个仓库在**不改动它原有结构**的前提下，把优享版作为一条平行的账号线接进去，同时重做了一套玻璃质感的界面。
+
+默认构建出来就是优享版客户端；需要普通版时加一个编译开关即可，两套账号各自独立存储、互不干扰。
+
+| | |
 | --- | --- |
-| 基线源码 | `LanCloud-v26.1.0-rc.6-source.zip`（26.1.0-rc.6 / 260100306） |
-| Flutter | 3.47.9（pubspec 里写死，CI 读同一个值） |
-| Dart | 3.13.7 |
-| 默认构建 | 优享版（`uyouOnly = true`） |
-| 普通版构建 | `--dart-define=LANCLOUD_NORMAL=true` |
-| 包名 | 沿用基线的 `com.lancloud.lancloud` |
+| 基线源码 | LanCloud `v26.1.0-rc.6`（构建号 `260100306`） |
+| 包名 | `com.lancloud.lancloud` |
+| 最低系统 | Android 7.0（API 24） / iOS 15.0 |
+| 默认形态 | 优享版（`uyouOnly = true`） |
+| 许可证 | Apache-2.0（沿用上游） |
 
-## 这一版加了什么
+## 功能
 
-### 1. 优享版账号（ilanzou.com）
+### 优享版账号
 
-- 新增 `lib/core/api/ilanzou_client.dart`：官方 App 接口（`api.ilanzou.com`），带请求签名、
-  密码公钥加密、分片上传、文件夹 / 文件列表、回收站、分享解析。
-- 新增 `lib/core/api/uyou_session.dart`：按 uid 复用客户端；令牌、uuid、userId、账号密码
-  都存在系统安全存储里，令牌过期可用账号密码重新登录。
-- 账号体系加了版本区分：`AccountKind.normal` / `AccountKind.uyou`，优享账号用独立命名空间
-  （`lancloud_uyou_accounts`）存凭据，不会和普通版互相挤下线；首次启用时自动迁移旧键里的优享账号。
-- 启动后直接进优享外壳 `UyouRoot`（首页 / 文件 / 我的），不走普通版的网页登录。
+- 账号密码登录 `api.ilanzou.com`，令牌、uuid、userId、密码一起存进系统安全存储（Keychain / Keystore），令牌过期可以用保存的密码重新登
+- 账号分「普通 / 优享」两类，优享账号写在独立命名空间 `lancloud_uyou_accounts`，和普通版账号物理隔离，不会互相挤下线
+- 首次升级时会把旧键里已有的优享账号自动迁到新命名空间，普通账号留在旧键里
+- 多账号切换，头像、昵称可改（跟随账号存储）
 
-### 2. 会员权益与容量
+### 会员权益
 
-- 「我的」页显示会员状态、`10T + 10G` 合并后的真实容量（如 `10.01T / 10.01T`）。
-- 容量按接口的 `usedSize / totalSize / vipSize / rewardSize`（KiB）解析并相加，
-  单文件上限按会员档位走（10GB），免费档 100MB。
-- 首页、我的、文件、设置都监听同一个传输管理器：每 30 秒 + 前后台切换都会刷新一次账号信息，
-  上传/下载完成后立即刷新，不需要手动下拉。
+- 「我的」页显示会员状态、容量用量、权益标签（空间 / 单文件 / 速度 / 回收站 / 在线预览 / 批量下载）
+- 容量按接口返回的 KiB 解析后相加：`totalSize + vipSize + rewardSize`；10T 会员 + 10G 赠送显示为 `10.01T`，不是「10 TB 10 GB」这种拼接
+- 单文件上限按档位走：会员 10GB（分片直传）、免费 100MB（超出自动压缩）
+- 首页、文件、我的、设置共用同一个传输管理器：每 30 秒、前后台切换、传输完成都会刷新账号信息
 
-### 3. UI：绘制式清透玻璃
+### 界面
 
-- 新增 `lib/ui/glass.dart`：
-  - `GlassSurface`：`BackdropFilter` 只负责折射背景，玻璃的通透度、上亮下暗的底色、
-    边缘厚度高光、顶部镜面反光、内侧暗边、细颗粒全部由 `GlassPainter` 画出来，
-    深色主题下不会发灰。
-  - `GlassTabBar`：底栏是两层玻璃。选中块是一块独立的「透镜」，用弹簧模拟跟着切换滑动，
-    滑动时会按速度拉出反光；透镜边缘比底栏更亮，形成折射厚度感。
-  - 图标有回弹缩放、文字有滑动过渡、按下有轻微收缩，整体更「活」。
-- `UyouGlass` 全部改成走 `GlassSurface`，顶栏、卡片、底栏统一材质。
+- **自绘玻璃**：`GlassSurface` 里 `BackdropFilter` 只负责折射背景，通透底色、上亮下暗、边缘厚度高光、顶部镜面反光、内侧暗边、细颗粒全部由 `GlassPainter` 画出来，深色主题下不发灰
+- **滑动玻璃底栏**：底栏与选中块是两层玻璃，选中块是一块独立透镜，用弹簧模拟跟手滑动，按速度拉出反光，边缘比底栏更亮
+- 首页卡片错峰进场、图标回弹、按下微缩；页面切换用 iOS 视差 + 预测性返回
 
-### 4. 实时活动（状态栏 / 首页常驻）
+### 系统集成
 
-- 新增 `lib/ui/live_activity.dart`：
-  - 首页顶部一条胶囊：有传输任务时展开为「进度环 + 文件名 + 已传/总量 + 实时速度」，
-    没有任务时收成一条容量进度条。
-  - 第一次进首页会请求一次「允许实时显示？」，和系统申请实时活动 / 通知权限的流程一致；
-    之后可以在设置里随时关闭，不会反复弹。
-  - 传输时 Android 前台服务通知仍然保留，退出 App 也能在通知栏看到进度。
+- **实时活动（首页胶囊）**：顶部常驻一条，有任务时展开为「进度环 + 文件名 + 已传/总量 + 实时速度」，空闲时收成容量进度条；首次进入请求「允许实时显示」，设置页可关闭
+- **桌面小组件**：Android AppWidget / iOS WidgetKit，显示容量与当前任务，点一下直接打开 App
+- **锁屏与灵动岛**：iOS 16.2+ 的 Live Activity，上传/下载进度实时更新，结束后自动收起
+- **前台服务通知**：Android 传输中保活，通知栏带进度
 
-### 5. 其它
+## 下载安装
 
-- 100MB 自动压缩上传（图片降分辨率 / 视频转码 / 其它打 zip），压不到限制内会明确报错。
-- `flutter analyze` 无 error；`flutter test` 865 项里 860 项通过，5 项失败是 rc.6 基线自带
-  （`share_file_sheet_test`、`upload_filter_test` 与 rc.6 的上传策略不一致），在未改动的原始
-  rc.6 源码上同样失败，不是本次改动引入。
+到 [Releases](https://github.com/LoveI-Livo/LanCloud-Uyou/releases) 下载：
+
+- **Android**：`LanCloud-Uyou-*-android.apk`，通用包（arm64-v8a + armeabi-v7a），直接安装
+- **iOS**：`LanCloud-Uyou-*-unsigned.ipa`，未签名，需要自己用 AltStore / Sideloadly / TrollStore 等工具签名安装
+
+> 包名沿用上游 `com.lancloud.lancloud`。如果装过原版 LanCloud，签名不同会冲突，先卸载再装。
+
+> iOS 的桌面小组件和实时活动依赖 App Group（`group.com.lancloud.lancloud`）。用**免费 Apple ID** 签名时系统会剥掉这个权限，小组件会停在占位文案；付费开发者账号签名才能正常共享数据。
 
 ## 构建
+
+环境：Flutter `3.47.9` / Dart `3.13.7`（`pubspec.yaml` 里写死了版本，CI 读同一个值）。
 
 ```bash
 flutter pub get
@@ -74,56 +84,85 @@ flutter build apk --release --dart-define=LANCLOUD_NORMAL=true
 flutter build ios --release --no-codesign
 ```
 
-仓库自带 `.github/workflows/build-uyou.yml`：推 `main` 自动出 Android APK，
-打 tag 或手动触发时额外出未签名 IPA。产物在 Actions 的 artifact 里。
+仓库自带两个工作流：
 
-## 目录结构（新增部分）
+| 工作流 | 触发 | 产物 |
+| --- | --- | --- |
+| `.github/workflows/build-uyou.yml` | push 到 `main` / 打 tag / 手动 | Android APK |
+| `.github/workflows/build-ios.yml` | 仅手动 | iOS 未签名 IPA |
+
+产物在对应 Actions 运行的 artifact 里。
+
+## 项目结构
+
+只列与优享版、界面改造相关的部分，其余沿用上游。
 
 ```
 lib/
 ├── core/
-│   ├── api/ilanzou_client.dart      # 优享版接口客户端
-│   ├── api/uyou_session.dart        # 凭据 + 客户端缓存
-│   ├── uyou_cache_manager.dart      # 优享版缓存
-│   ├── uyou_identity.dart           # 昵称 / 头像
+│   ├── api/
+│   │   ├── ilanzou_client.dart      # 优享版接口：签名、加密、分片上传、列表、回收站
+│   │   └── uyou_session.dart        # 凭据编解码 + 按 uid 复用客户端
+│   ├── data/account_store.dart      # 账号存储：AccountKind + 命名空间隔离 + 旧键迁移
 │   ├── uyou_member_mode.dart        # 会员档位（10T / 10GB / 100MB）
-│   ├── uyou_preferences.dart        # 优享版偏好
 │   ├── uyou_size_format.dart        # 10.01T 这类容量文案
 │   ├── uyou_transfer.dart           # 限速上传 / 下载
-│   └── uyou_transfer_manager.dart   # 任务队列 + 30 秒刷新节拍
+│   ├── uyou_transfer_manager.dart   # 任务队列 + 30 秒刷新节拍
+│   ├── uyou_preferences.dart        # 优享版偏好
+│   ├── uyou_identity.dart           # 昵称 / 头像
+│   └── uyou_widget_bridge.dart      # 小组件 / 实时活动的跨平台桥
 └── ui/
-    ├── glass.dart                   # 绘制式玻璃 + 滑动玻璃底栏
-    ├── live_activity.dart           # 实时活动胶囊 + 授权
+    ├── glass.dart                   # 绘制式玻璃 + 弹簧滑动底栏
+    ├── live_activity.dart           # 首页实时活动胶囊 + 授权
+    ├── motion.dart                  # 进场动画、按压反馈
     ├── account_drive_page.dart      # 按账号类型分发网盘页
     ├── uyou_drive_page.dart
     └── uyou/                        # 首页 / 登录 / 我的 / 设置 / 传输 / 回收站 / 关于
+android/app/src/main/kotlin/.../UyouWidget.kt   # AppWidget + 数据落盘
+ios/LanCloudWidget/                             # WidgetKit：桌面小组件 + 锁屏/灵动岛
+ios/Shared/UyouActivityAttributes.swift         # App 与扩展共用的活动结构
+ios/Runner/UyouBridge.swift                     # App Group 写入 + ActivityKit 控制
 ```
 
-## 安装包
+## 实现说明
 
-Release 页有构建好的 APK：`v26.1.0-rc.6-uyou`（arm64 + armeabi-v7a 通用包，71 MB）。
-每次推 `main`，`.github/workflows/build-uyou.yml` 都会用 Flutter 3.47.9 重新出包，
-产物在 Actions 的 artifact 里。
+**为什么容量要自己算**
+优享版接口不返回一个「总空间」字段，会员的 10T 落在 `vipSize`、赠送的 10G 落在 `rewardSize`，单位都是 KiB。直接取 `totalSize` 会只显示 10G。这里三个字段相加后再统一格式化，所以会员账号会显示 `10.01T`。
 
-### 6. 桌面小组件（Android）
+**为什么优享账号要单独命名空间**
+iOS 上两个 App 共用同一套 Keychain 时（自签、同签名重签很常见），如果都写 `lancloud_accounts`，后登录的一方会改掉另一方的 active uid，表现就是「莫名其妙被踢下线」。优享版用 `lancloud_uyou_accounts`，普通版继续用旧键，并做了一次性迁移。
 
-- `android/.../UyouWidget.kt`：`AppWidgetProvider` + `UyouWidgetStore`，把容量 / 进度落在
-  SharedPreferences 里，组件被系统回收再拉起也能立刻显示上一次的数据，不发网络请求。
-- `lancloud/uyou_widget` 通道：Dart 侧（`lib/core/uyou_widget_bridge.dart`）在首页拉完账号
-  信息、传输状态变化时推送；进度只按整数百分比去重，不会每秒跨线程轰炸。
-- 组件布局 `res/layout/uyou_widget.xml`：深色玻璃底 + 圆角 + 容量大字 + 进度条 + 当前任务
-  标题 / 状态，点一下直接打开 App。退出登录会清空组件内容。
+**玻璃为什么不用 BackdropFilter 堆**
+只叠模糊 + 半透明底色，深色主题下会整体发灰、边缘是一条生硬的描边。这里把「材质」交给 `CustomPainter`：底色渐变、厚度边、镜面反光、内侧暗边分层画，模糊只保留折射作用，所以通透度和层次都能单独调。
 
-## 还没做的
+**实时活动怎么省电**
+进度只在整数百分比变化时才跨平台调用（签名去重），桌面小组件的数据落在 App Group / SharedPreferences，组件被系统回收再拉起直接读缓存，不发网络请求。
 
-- **iOS 小组件 / Live Activity**：需要 Xcode 的 Widget Extension target 和 App Group，
-  这一版没动（私有仓库没有 macOS 构建额度，改了也没法验证，不想塞个跑不起来的东西进去）。
-- Android 侧的系统实时活动仍是前台服务通知里带进度，首页胶囊和桌面小组件都是 App 内 /
-  原生小组件实现。
+## 常见问题
 
-## 说明
+**「我的」页显示 10.01T，是不是多算了？**
+不是。会员 10T + 赠送 10G = 10.0098T，格式化后就是 `10.01T`。
 
-- 基线版权与许可证沿用原项目（见 `LICENSE`），上游说明保留在 `README_UPSTREAM.md`。
-- 基线里 `pubspec.yaml` 引用了 `windows/runner/resources/*.ico`，但分享的 rc.6 压缩包没有
-  `windows/` 目录，会直接导致 `flutter pub get` / 构建报「asset 不存在」。这里把这两行资源
-  声明去掉了（移动端用不到），其余保持原样。
+**登录提示令牌过期**
+优享版令牌会过期，App 会用安全存储里的账号密码自动重登；如果改过密码，退出重登一次即可。
+
+**iOS 小组件一直是「打开 App 同步容量」**
+九成是签名时 App Group 权限被剥掉了（免费 Apple ID 常见）。用付费账号签名，或在 Xcode 里把两个 target 的 App Group 都指向你自己的 group 后重签。
+
+**和原版 LanCloud 能共存吗**
+默认不能，包名相同。需要共存就自己改 `applicationId` 后重新构建。
+
+## 已知情况
+
+- `flutter test` 共 865 项，860 项通过；其余 5 项（`share_file_sheet_test`、`upload_filter_test`）在上游 rc.6 原始源码上同样失败，属于上游用例与上传策略不同步，不是本仓库引入
+- iOS 的桌面小组件与实时活动需要付费开发者账号签名才能完整生效（见上文 App Group 说明）
+- 未做 macOS / Windows / Linux 桌面端适配
+
+## 致谢
+
+- 上游项目：[Tgaisen/LanCloud](https://github.com/Tgaisen/LanCloud)，Apache-2.0
+- 图标字体：Material Symbols、Remix Icon 子集（许可证文本见 `lib/core/third_party_licenses.dart`）
+
+## 许可证
+
+[Apache License 2.0](LICENSE)。本项目与蓝奏云官方无关，属第三方客户端，使用风险自负。
