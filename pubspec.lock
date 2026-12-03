@@ -117,10 +117,10 @@ packages:
     dependency: "direct main"
     description:
       name: cupertino_ui
-      sha256: e003b87afde18cb396ec15928c7894063d64af04462c68df9a1404c461316dd2
+      sha256: c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.5"
+    version: "1.1.7"
   dbus:
     dependency: transitive
     description:
@@ -633,10 +633,10 @@ packages:
     dependency: "direct main"
     description:
       name: m3e_core
-      sha256: eec4018c4b2ce1a8f70f8d3596c50fda30484270a0970eebb1b1c1fd0765a33c
+      sha256: "3bb4605aea4485ddb3ff880a7159d9bddc5ef64d9d4ffcfad5cff6159d3cbebe"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.5"
+    version: "1.1.6"
   matcher:
     dependency: transitive
     description:

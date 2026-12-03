@@ -80,11 +80,11 @@ dependencies:
   # Flutter 3.47 起 Material 从框架拆到了 material_ui，本项目已整体迁移过去
   # （见 docs / 提交记录）；m3e_core 提供 MD3E 控件，cupertino_ui 承接
   # Cupertino 组件。三者版本要配套升级。
-  m3e_core: ^1.1.5
+  m3e_core: ^1.1.6
   # 1.8 新增的 RoundedPolygon 与 m3e_core 1.1.4 的同名类型冲突；
   # 待 m3e_core 适配后再放开 <1.8.0。
   material_ui: ^1.9.0
-  cupertino_ui: ^1.1.5
+  cupertino_ui: ^1.1.7
   cryptography: ^2.9.0
   # 优享版接口：AES-128-ECB 加密时间戳（cryptography 2.x 只有 CBC/GCM）
   pointycastle: ^4.0.0
