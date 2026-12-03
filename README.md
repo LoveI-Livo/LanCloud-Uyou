@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="92" align="right" alt="应用图标" />
+
 # 蓝奏云优享
 
 一个面向 **蓝奏云优享版（ilanzou.com）** 的第三方客户端。基于 [LanCloud](https://github.com/Tgaisen/LanCloud) `v26.1.0-rc.6` 源码二次开发，补上优享会员的账号体系、会员权益展示与一套自绘的玻璃界面。
