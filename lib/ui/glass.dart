@@ -277,7 +277,8 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
     _from = widget.index.toDouble();
     _to = _from;
     _lastValue = _from;
-    _controller = AnimationController(vsync: this, value: 1);
+    _controller = AnimationController(vsync: this, value: 1)
+      ..addListener(_trackVelocity);
   }
 
   @override
@@ -296,8 +297,7 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
             1,
             _velocity.clamp(-6.0, 6.0),
           ),
-        )
-        ..addListener(_trackVelocity);
+        );
     }
   }
 
@@ -307,7 +307,14 @@ class _GlassTabBarState extends State<GlassTabBar> with SingleTickerProviderStat
     _lastValue = v;
   }
 
-  double get _current => _from + (_to - _from) * Curves.easeOutCubic.transform(_controller.value.clamp(0, 1));
+  /// 弹簧会略微冲过 1 再回弹，这里保留一点过冲，透镜才不会「急刹」。
+  double get _current {
+    final double v = _controller.value.clamp(-0.12, 1.12);
+    final double eased = v < 0.5
+        ? 2 * v * v
+        : 1 - math.pow(-2 * v + 2, 2).toDouble() / 2;
+    return _from + (_to - _from) * eased;
+  }
 
   @override
   void dispose() {

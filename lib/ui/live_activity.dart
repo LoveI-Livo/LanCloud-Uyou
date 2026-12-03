@@ -102,6 +102,8 @@ class _LiveActivityCapsuleState extends State<LiveActivityCapsule> {
 
   void _onTransfers() => _sync();
 
+  bool _ready = false;
+
   void _sync() {
     final active = _manager.tasks.where((t) => t.isActive).toList();
     final next = active.isEmpty ? null : active.first;
@@ -118,6 +120,11 @@ class _LiveActivityCapsuleState extends State<LiveActivityCapsule> {
           if (mounted) setState(() => _speed = delta.toDouble());
         });
       }
+    }
+    if (!_ready) {
+      _task = next;
+      _ready = true;
+      return;
     }
     if (mounted) setState(() => _task = next);
   }
